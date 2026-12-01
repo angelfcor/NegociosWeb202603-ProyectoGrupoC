@@ -61,7 +61,7 @@ class Register extends PublicController
                     )) {
 
                         Site::redirectToWithMsg(
-                            "index.php?page=sec_login",
+                            "index.php?page=Sec_Login",
                             "¡Usuario Registrado Satisfactoriamente!"
                         );
 

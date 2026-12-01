@@ -14,7 +14,6 @@ class Security
     {
     }
 
-    // Inicializar una sesion segura
     public static function startSession(): void
     {
         if (session_status() === PHP_SESSION_NONE) {
@@ -37,7 +36,6 @@ class Security
         }
     }
 
-    // Cerrar y destruir la sesion
     public static function logout()
     {
         if (session_status() === PHP_SESSION_ACTIVE) {
@@ -62,19 +60,16 @@ class Security
         }
     }
 
-    // Crear sesion del usuario
     public static function login($userId, $userName, $userEmail)
     {
         self::startSession();
 
-        // Prevenir la fijacion de sesiones
         if (!session_regenerate_id(true)) {
             throw new \RuntimeException(
                 "No se pudo regenerar la sesion."
             );
         }
 
-        // Renovar el token al autenticar al usuario
         unset($_SESSION["csrf"]);
 
         $_SESSION["login"] = [
@@ -85,7 +80,6 @@ class Security
         ];
     }
 
-    // Generar token CSRF
     public static function csrfToken(): string
     {
         self::startSession();
@@ -101,7 +95,6 @@ class Security
         return $_SESSION["csrf"];
     }
 
-    // Validar token CSRF
     public static function verifyCsrf($token): bool
     {
         if (
@@ -116,14 +109,12 @@ class Security
         return hash_equals($_SESSION["csrf"], $token);
     }
 
-    // Verificar si el usuario esta autenticado
     public static function isLogged(): bool
     {
         return isset($_SESSION["login"]["isLogged"]) &&
             $_SESSION["login"]["isLogged"] === true;
     }
 
-    // Obtener informacion del usuario
     public static function getUser()
     {
         if (self::isLogged()) {
@@ -133,7 +124,6 @@ class Security
         return false;
     }
 
-    // Obtener codigo del usuario
     public static function getUserId()
     {
         if (self::isLogged()) {
@@ -143,7 +133,6 @@ class Security
         return 0;
     }
 
-    // Verificar permisos
     public static function isAuthorized(
         $userId,
         $function,
@@ -171,7 +160,6 @@ class Security
         );
     }
 
-    // Verificar rol
     public static function isInRol($userId, $rol): bool
     {
         if (

@@ -18,9 +18,14 @@
       "nav_label": "<i class=\"fas fa-route\"></i>&nbsp;Rutas"
     },
     {
+      "id": "Menu_Servicios",
+      "nav_url": "index.php?page=Servicios_ServiciosList",
+      "nav_label": "<i class=\"fas fa-cubes\"></i>&nbsp;Servicios"
+    },
+    {
       "id": "Menu_Productos",
       "nav_url": "index.php?page=Productos_ProductosList",
-      "nav_label": "<i class=\"fas fa-box\"></i>&nbsp;Productos/Salidas"
+      "nav_label": "<i class=\"fas fa-box\"></i>&nbsp;Salidas"
     }
   ]
 }

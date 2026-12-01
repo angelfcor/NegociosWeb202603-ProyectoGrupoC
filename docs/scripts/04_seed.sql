@@ -34,6 +34,48 @@ INSERT INTO `funciones_roles` (`rolescod`, `fncod`, `fnrolest`, `fnexp`) VALUES
     ('administrador', 'Controllers\\Rutas\\DEL', 'ACT', NULL),
     ('administrador', 'Menu_Rutas', 'ACT', NULL);
 
+-- ---------------------------------------------------------------------------
+-- Permisos del modulo de Servicios
+-- ---------------------------------------------------------------------------
+INSERT INTO `funciones` (`fncod`, `fndsc`, `fnest`, `fntyp`) VALUES
+    ('Controllers\\Servicios\\ServiciosList', 'Lista de servicios', 'ACT', 'CTR'),
+    ('Controllers\\Servicios\\ServiciosForm', 'Formulario de servicios', 'ACT', 'CTR'),
+    ('Controllers\\Servicios\\INS', 'Crear servicio', 'ACT', 'CTR'),
+    ('Controllers\\Servicios\\DSP', 'Ver servicio', 'ACT', 'CTR'),
+    ('Controllers\\Servicios\\UPD', 'Editar servicio', 'ACT', 'CTR'),
+    ('Controllers\\Servicios\\DEL', 'Eliminar servicio', 'ACT', 'CTR'),
+    ('Menu_Servicios', 'Menu: Servicios', 'ACT', 'MNU');
+
+INSERT INTO `funciones_roles` (`rolescod`, `fncod`, `fnrolest`, `fnexp`) VALUES
+    ('administrador', 'Controllers\\Servicios\\ServiciosList', 'ACT', NULL),
+    ('administrador', 'Controllers\\Servicios\\ServiciosForm', 'ACT', NULL),
+    ('administrador', 'Controllers\\Servicios\\INS', 'ACT', NULL),
+    ('administrador', 'Controllers\\Servicios\\DSP', 'ACT', NULL),
+    ('administrador', 'Controllers\\Servicios\\UPD', 'ACT', NULL),
+    ('administrador', 'Controllers\\Servicios\\DEL', 'ACT', NULL),
+    ('administrador', 'Menu_Servicios', 'ACT', NULL);
+
+-- ---------------------------------------------------------------------------
+-- Permisos del modulo de Salidas (el CRUD se hace sobre la tabla products)
+-- ---------------------------------------------------------------------------
+INSERT INTO `funciones` (`fncod`, `fndsc`, `fnest`, `fntyp`) VALUES
+    ('Controllers\\Productos\\ProductosList', 'Lista de salidas', 'ACT', 'CTR'),
+    ('Controllers\\Productos\\ProductosForm', 'Formulario de salidas', 'ACT', 'CTR'),
+    ('Controllers\\Productos\\INS', 'Crear salida', 'ACT', 'CTR'),
+    ('Controllers\\Productos\\DSP', 'Ver salida', 'ACT', 'CTR'),
+    ('Controllers\\Productos\\UPD', 'Editar salida', 'ACT', 'CTR'),
+    ('Controllers\\Productos\\DEL', 'Eliminar salida', 'ACT', 'CTR'),
+    ('Menu_Productos', 'Menu: Salidas', 'ACT', 'MNU');
+
+INSERT INTO `funciones_roles` (`rolescod`, `fncod`, `fnrolest`, `fnexp`) VALUES
+    ('administrador', 'Controllers\\Productos\\ProductosList', 'ACT', NULL),
+    ('administrador', 'Controllers\\Productos\\ProductosForm', 'ACT', NULL),
+    ('administrador', 'Controllers\\Productos\\INS', 'ACT', NULL),
+    ('administrador', 'Controllers\\Productos\\DSP', 'ACT', NULL),
+    ('administrador', 'Controllers\\Productos\\UPD', 'ACT', NULL),
+    ('administrador', 'Controllers\\Productos\\DEL', 'ACT', NULL),
+    ('administrador', 'Menu_Productos', 'ACT', NULL);
+
 -- Usuarios de prueba. Las contrasenas dependen de PWD_HASH=ChangeThisSecretAsap en parameters.env.
 --   admin@encaex.test    /  Admin#2026x
 --   cliente@encaex.test  /  Cliente#2026x
