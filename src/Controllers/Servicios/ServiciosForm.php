@@ -5,9 +5,13 @@ namespace Controllers\Servicios;
 use Controllers\PrivateController;
 use Controllers\PrivateNoAuthException;
 use Dao\Servicios\Servicios as DaoServicios;
-use Utilities\Site;
 use Utilities\Html;
+use Utilities\Security;
+use Utilities\Site;
 use Views\Renderer;
+
+const SERVICIOS_FORM_VIEW = "servicios/serviciosForm";
+const SERVICIOS_LIST_URL = "index.php?page=Servicios_ServiciosList";
 
 class ServiciosForm extends PrivateController
 {
@@ -41,7 +45,7 @@ class ServiciosForm extends PrivateController
         $this->prepareViewData();
 
         Renderer::render(
-            "servicios/serviciosForm",
+            SERVICIOS_FORM_VIEW,
             $this->viewData
         );
     }
@@ -52,7 +56,7 @@ class ServiciosForm extends PrivateController
 
         if (!isset($this->modeDscArr[$this->mode])) {
             Site::redirectToWithMsg(
-                "index.php?page=Servicios_ServiciosList",
+                SERVICIOS_LIST_URL,
                 "Modo no valido"
             );
         }
@@ -70,7 +74,7 @@ class ServiciosForm extends PrivateController
 
             if (!$servicio) {
                 Site::redirectToWithMsg(
-                    "index.php?page=Servicios_ServiciosList",
+                    SERVICIOS_LIST_URL,
                     "El servicio no existe"
                 );
             }
@@ -83,7 +87,12 @@ class ServiciosForm extends PrivateController
 
     private function getPostBody(): void
     {
-        $this->validateXsfToken($_POST["xsftoken"] ?? "");
+        if (!Security::verifyCsrf($_POST["xsftoken"] ?? "")) {
+            Site::redirectToWithMsg(
+                SERVICIOS_LIST_URL,
+                "Algo no esta bien, intente nuevamente"
+            );
+        }
 
         if (in_array($this->mode, ["INS", "UPD"])) {
             $this->srvnom = trim($_POST["srvnom"] ?? "");
@@ -144,7 +153,7 @@ class ServiciosForm extends PrivateController
                     $this->srvest
                 )) {
                     Site::redirectToWithMsg(
-                        "index.php?page=Servicios_ServiciosList",
+                        SERVICIOS_LIST_URL,
                         "Servicio agregado correctamente"
                     );
                 }
@@ -158,7 +167,7 @@ class ServiciosForm extends PrivateController
                     $this->srvcod
                 )) {
                     Site::redirectToWithMsg(
-                        "index.php?page=Servicios_ServiciosList",
+                        SERVICIOS_LIST_URL,
                         "Servicio actualizado correctamente"
                     );
                 }
@@ -167,7 +176,7 @@ class ServiciosForm extends PrivateController
             case "DEL":
                 if (DaoServicios::delete($this->srvcod)) {
                     Site::redirectToWithMsg(
-                        "index.php?page=Servicios_ServiciosList",
+                        SERVICIOS_LIST_URL,
                         "Servicio eliminado correctamente"
                     );
                 }
@@ -177,51 +186,23 @@ class ServiciosForm extends PrivateController
         $this->error = "No se realizaron cambios";
     }
 
-    private function generarXsfToken(): void
-    {
-        $token = bin2hex(random_bytes(32));
-
-        $_SESSION["SERVICIOS_FORM_XSF_T"] = $token;
-
-        $this->viewData["xsftoken"] = $token;
-    }
-
-    private function validateXsfToken($token): void
-    {
-        if (!isset($_SESSION["SERVICIOS_FORM_XSF_T"]) ||
-            !is_string($token) ||
-            !hash_equals(
-                $_SESSION["SERVICIOS_FORM_XSF_T"],
-                $token
-            )) {
-
-            Site::redirectToWithMsg(
-                "index.php?page=Servicios_ServiciosList",
-                "Algo no esta bien, intente nuevamente"
-            );
-        }
-    }
-
     private function prepareViewData(): void
     {
         $this->viewData["mode"] = $this->mode;
         $this->viewData["modeDsc"] = $this->modeDscArr[$this->mode];
-
         $this->viewData["srvcod"] = $this->srvcod;
         $this->viewData["srvnom"] = Html::esc($this->srvnom);
         $this->viewData["srvdsc"] = Html::esc($this->srvdsc);
         $this->viewData["srvest"] = $this->srvest;
-
         $this->viewData["ACT"] = $this->srvest === "ACT";
         $this->viewData["INA"] = $this->srvest === "INA";
-
         $this->viewData["readonly"] = "";
         $this->viewData["disabled"] = "";
         $this->viewData["showGuardar"] = true;
         $this->viewData["btnTexto"] = "Guardar";
-
         $this->viewData["error"] = Html::esc($this->error);
         $this->viewData["hasError"] = !empty($this->error);
+        $this->viewData["xsftoken"] = Security::csrfToken();
 
         if (in_array($this->mode, ["DSP", "DEL"])) {
             $this->viewData["readonly"] = "readonly";
@@ -243,7 +224,5 @@ class ServiciosForm extends PrivateController
             $this->viewData["action"] .=
                 "&srvcod=" . $this->srvcod;
         }
-
-        $this->generarXsfToken();
     }
 }

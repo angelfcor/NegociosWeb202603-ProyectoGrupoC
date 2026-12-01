@@ -11,19 +11,22 @@ use Utilities\Site;
 use Utilities\Validators;
 use Views\Renderer;
 
+const RUTAS_FORM_VIEW = "rutas/rutasForm";
+const RUTAS_LIST_URL = "index.php?page=Rutas_RutasList";
+
 class RutasForm extends PrivateController
 {
     private $viewData = [];
     private $mode = "DSP";
-    private $modeDescriptions = [
-        "INS" => "Nueva Ruta",
-        "DSP" => "Detalle de Ruta %s",
-        "UPD" => "Editar Ruta %s",
-        "DEL" => "Desactivar Ruta %s"
+    private $modeDscArr = [
+        "INS" => "Nueva ruta",
+        "DSP" => "Detalle de la ruta %s",
+        "UPD" => "Editar la ruta %s",
+        "DEL" => "Desactivar la ruta %s"
     ];
     private $readonly = "";
-    private $showCommitBtn = true;
-    private $errorGeneral = "";
+    private $showGuardar = true;
+    private $error = "";
     private $ruta = [
         "rutacod" => 0,
         "rutaorigen" => "",
@@ -37,8 +40,8 @@ class RutasForm extends PrivateController
             $this->getData();
 
             if ($this->isPostBack() && $this->mode !== "DSP") {
-                if (!Security::verifyCsrf($_POST["csrf_token"] ?? "")) {
-                    $this->errorGeneral = "La solicitud no es válida. Volvé a abrir el formulario.";
+                if (!Security::verifyCsrf($_POST["xsftoken"] ?? "")) {
+                    $this->error = "La solicitud no es valida. Volve a abrir el formulario.";
                 } elseif ($this->mode === "DEL") {
                     $this->handleDelete();
                 } elseif ($this->validateData()) {
@@ -47,12 +50,12 @@ class RutasForm extends PrivateController
             }
 
             $this->setViewData();
-            Renderer::render("rutas/rutasForm", $this->viewData);
+            Renderer::render(RUTAS_FORM_VIEW, $this->viewData);
         } catch (PrivateNoAuthException $ex) {
             throw $ex;
         } catch (\Exception $ex) {
             Site::redirectToWithMsg(
-                "index.php?page=Rutas_RutasList",
+                RUTAS_LIST_URL,
                 $ex->getMessage()
             );
         }
@@ -62,8 +65,8 @@ class RutasForm extends PrivateController
     {
         $this->mode = $_GET["mode"] ?? "NOF";
 
-        if (!is_string($this->mode) || !isset($this->modeDescriptions[$this->mode])) {
-            throw new \Exception("Modo de formulario inválido.");
+        if (!is_string($this->mode) || !isset($this->modeDscArr[$this->mode])) {
+            throw new \Exception("Modo de formulario invalido.");
         }
 
         if (!$this->isFeatureAutorized("Controllers\\Rutas\\" . $this->mode)) {
@@ -72,19 +75,19 @@ class RutasForm extends PrivateController
 
         $this->readonly = ($this->mode === "DSP" || $this->mode === "DEL")
             ? "readonly" : "";
-        $this->showCommitBtn = $this->mode !== "DSP";
+        $this->showGuardar = $this->mode !== "DSP";
 
         if ($this->mode !== "INS") {
             $codigo = isset($_GET["rutacod"]) && is_scalar($_GET["rutacod"])
                 ? intval($_GET["rutacod"]) : 0;
 
             if ($codigo <= 0) {
-                throw new \Exception("El código de la ruta es inválido.");
+                throw new \Exception("El codigo de la ruta es invalido.");
             }
 
             $this->ruta = DaoRutas::getById($codigo);
             if (!$this->ruta) {
-                throw new \Exception("No se encontró la ruta.");
+                throw new \Exception("No se encontro la ruta.");
             }
         }
     }
@@ -100,6 +103,10 @@ class RutasForm extends PrivateController
         $this->ruta["rutaest"] = is_string($estado) ? $estado : "";
 
         $tieneErrores = false;
+
+        $this->ruta["rutaorigen_error"] = "";
+        $this->ruta["rutadestino_error"] = "";
+        $this->ruta["rutaest_error"] = "";
 
         if (Validators::IsEmpty($this->ruta["rutaorigen"])) {
             $this->ruta["rutaorigen_error"] = "El origen es obligatorio.";
@@ -118,7 +125,7 @@ class RutasForm extends PrivateController
         }
 
         if (!in_array($this->ruta["rutaest"], ["ACT", "INA"], true)) {
-            $this->ruta["rutaest_error"] = "El estado seleccionado es inválido.";
+            $this->ruta["rutaest_error"] = "El estado seleccionado es invalido.";
             $tieneErrores = true;
         }
 
@@ -127,7 +134,7 @@ class RutasForm extends PrivateController
             $this->ruta["rutadestino"],
             intval($this->ruta["rutacod"])
         )) {
-            $this->errorGeneral = "Ya existe una ruta con ese origen y destino.";
+            $this->error = "Ya existe una ruta con ese origen y destino.";
             $tieneErrores = true;
         }
 
@@ -145,7 +152,7 @@ class RutasForm extends PrivateController
                 );
                 if ($resultado !== false) {
                     Site::redirectToWithMsg(
-                        "index.php?page=Rutas_RutasList",
+                        RUTAS_LIST_URL,
                         "Ruta creada correctamente."
                     );
                 }
@@ -159,14 +166,14 @@ class RutasForm extends PrivateController
                 );
                 if ($resultado !== false) {
                     Site::redirectToWithMsg(
-                        "index.php?page=Rutas_RutasList",
+                        RUTAS_LIST_URL,
                         "Ruta actualizada correctamente."
                     );
                 }
                 break;
         }
 
-        $this->errorGeneral = "No se pudo guardar la información de la ruta.";
+        $this->error = "No se pudo guardar la informacion de la ruta.";
     }
 
     private function handleDelete(): void
@@ -175,32 +182,41 @@ class RutasForm extends PrivateController
 
         if ($resultado !== false) {
             Site::redirectToWithMsg(
-                "index.php?page=Rutas_RutasList",
+                RUTAS_LIST_URL,
                 "Ruta desactivada correctamente."
             );
         }
 
-        $this->errorGeneral = "No se pudo desactivar la ruta.";
+        $this->error = "No se pudo desactivar la ruta.";
     }
 
     private function setViewData(): void
     {
         $this->viewData["mode"] = $this->mode;
-        $this->viewData["rutacod"] = intval($this->ruta["rutacod"]);
-        $this->viewData["FormTitle"] = sprintf(
-            $this->modeDescriptions[$this->mode],
+        $this->viewData["modeDsc"] = sprintf(
+            $this->modeDscArr[$this->mode],
             intval($this->ruta["rutacod"])
         );
+        $this->viewData["rutacod"] = intval($this->ruta["rutacod"]);
+        $this->viewData["rutaorigen"] = Html::esc($this->ruta["rutaorigen"]);
+        $this->viewData["rutadestino"] = Html::esc($this->ruta["rutadestino"]);
+        $this->viewData["rutaest"] = $this->ruta["rutaest"];
+        $this->viewData["rutaest_act"] = $this->ruta["rutaest"] === "ACT" ? "selected" : "";
+        $this->viewData["rutaest_ina"] = $this->ruta["rutaest"] === "INA" ? "selected" : "";
+        $this->viewData["rutaorigen_error"] = Html::esc($this->ruta["rutaorigen_error"] ?? "");
+        $this->viewData["rutadestino_error"] = Html::esc($this->ruta["rutadestino_error"] ?? "");
+        $this->viewData["rutaest_error"] = Html::esc($this->ruta["rutaest_error"] ?? "");
         $this->viewData["readonly"] = $this->readonly;
-        $this->viewData["showCommitBtn"] = $this->showCommitBtn;
-        $this->viewData["confirmText"] = $this->mode === "DEL" ? "Desactivar" : "Confirmar";
-        $this->viewData["csrf_token"] = Html::esc(Security::csrfToken());
-        $this->viewData["errorGeneral"] = Html::esc($this->errorGeneral);
+        $this->viewData["showGuardar"] = $this->showGuardar;
+        $this->viewData["btnTexto"] = $this->mode === "DEL" ? "Desactivar" : "Guardar";
+        $this->viewData["xsftoken"] = Security::csrfToken();
+        $this->viewData["error"] = Html::esc($this->error);
+        $this->viewData["hasError"] = !empty($this->error);
+        $this->viewData["action"] =
+            "index.php?page=Rutas_RutasForm&mode=" . $this->mode;
 
-        $this->ruta["rutaest_act"] = $this->ruta["rutaest"] === "ACT" ? "selected" : "";
-        $this->ruta["rutaest_ina"] = $this->ruta["rutaest"] === "INA" ? "selected" : "";
-        $this->ruta["rutaorigen"] = Html::esc($this->ruta["rutaorigen"]);
-        $this->ruta["rutadestino"] = Html::esc($this->ruta["rutadestino"]);
-        $this->viewData["ruta"] = $this->ruta;
+        if ($this->mode !== "INS") {
+            $this->viewData["action"] .= "&rutacod=" . intval($this->ruta["rutacod"]);
+        }
     }
 }

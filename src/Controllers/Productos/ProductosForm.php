@@ -6,7 +6,11 @@ use Controllers\PrivateNoAuthException;
 use Dao\Productos\Productos as DaoProductos;
 use Utilities\Site;
 use Utilities\Html;
+use Utilities\Security;
 use Views\Renderer;
+
+const PRODUCTOS_FORM_VIEW = "productos/productosForm";
+const PRODUCTOS_LIST_URL = "index.php?page=Productos_ProductosList";
 
 class ProductosForm extends PrivateController
 {
@@ -49,7 +53,7 @@ class ProductosForm extends PrivateController
         $this->prepareViewData();
 
         Renderer::render(
-            "productos/productosForm",
+            PRODUCTOS_FORM_VIEW,
             $this->viewData
         );
     }
@@ -60,7 +64,7 @@ class ProductosForm extends PrivateController
 
         if (!isset($this->modeDscArr[$this->mode])) {
             Site::redirectToWithMsg(
-                "index.php?page=Productos_ProductosList",
+                PRODUCTOS_LIST_URL,
                 "Modo no valido"
             );
         }
@@ -79,7 +83,7 @@ class ProductosForm extends PrivateController
 
             if (!$producto) {
                 Site::redirectToWithMsg(
-                    "index.php?page=Productos_ProductosList",
+                    PRODUCTOS_LIST_URL,
                     "La salida no existe"
                 );
             }
@@ -104,7 +108,12 @@ class ProductosForm extends PrivateController
 
     private function getPostBody(): void
     {
-        $this->validateXsfToken($_POST["xsftoken"] ?? "");
+        if (!Security::verifyCsrf($_POST["xsftoken"] ?? "")) {
+            Site::redirectToWithMsg(
+                PRODUCTOS_LIST_URL,
+                "Algo no esta bien, intente nuevamente"
+            );
+        }
 
         if (in_array($this->mode, ["INS", "UPD"])) {
 
@@ -250,7 +259,7 @@ class ProductosForm extends PrivateController
                     $this->productStatus
                 )) {
                     Site::redirectToWithMsg(
-                        "index.php?page=Productos_ProductosList",
+                        PRODUCTOS_LIST_URL,
                         "Salida agregada correctamente"
                     );
                 }
@@ -276,7 +285,7 @@ class ProductosForm extends PrivateController
                     $this->productId
                 )) {
                     Site::redirectToWithMsg(
-                        "index.php?page=Productos_ProductosList",
+                        PRODUCTOS_LIST_URL,
                         "Salida actualizada correctamente"
                     );
                 }
@@ -287,7 +296,7 @@ class ProductosForm extends PrivateController
 
                 if (DaoProductos::delete($this->productId)) {
                     Site::redirectToWithMsg(
-                        "index.php?page=Productos_ProductosList",
+                        PRODUCTOS_LIST_URL,
                         "Salida eliminada correctamente"
                     );
                 }
@@ -296,32 +305,6 @@ class ProductosForm extends PrivateController
         }
 
         $this->error = "No se realizaron cambios";
-    }
-
-    private function generarXsfToken(): void
-    {
-        $token = bin2hex(random_bytes(32));
-
-        $_SESSION["PRODUCTOS_FORM_XSF_T"] = $token;
-
-        $this->viewData["xsftoken"] = $token;
-    }
-
-    private function validateXsfToken($token): void
-    {
-        if (
-            !isset($_SESSION["PRODUCTOS_FORM_XSF_T"]) ||
-            !is_string($token) ||
-            !hash_equals(
-                $_SESSION["PRODUCTOS_FORM_XSF_T"],
-                $token
-            )
-        ) {
-            Site::redirectToWithMsg(
-                "index.php?page=Productos_ProductosList",
-                "Algo no esta bien, intente nuevamente"
-            );
-        }
     }
 
     private function prepareViewData(): void
@@ -350,7 +333,6 @@ class ProductosForm extends PrivateController
         $this->viewData["ACT"] = $this->productStatus === "ACT";
         $this->viewData["INA"] = $this->productStatus === "INA";
 
-        // Cargar rutas y marcar la ruta seleccionada
         $this->viewData["rutas"] = Html::escFilas(
             DaoProductos::getRutas(),
             ["rutaorigen", "rutadestino"]
@@ -362,7 +344,6 @@ class ProductosForm extends PrivateController
         }
         unset($ruta);
 
-        // Cargar servicios y marcar el servicio seleccionado
         $this->viewData["servicios"] = Html::escFilas(
             DaoProductos::getServicios(),
             ["srvnom"]
@@ -382,6 +363,7 @@ class ProductosForm extends PrivateController
 
         $this->viewData["error"] = Html::esc($this->error);
         $this->viewData["hasError"] = !empty($this->error);
+        $this->viewData["xsftoken"] = Security::csrfToken();
 
         if (in_array($this->mode, ["DSP", "DEL"])) {
             $this->viewData["readonly"] = "readonly";
@@ -403,7 +385,5 @@ class ProductosForm extends PrivateController
             $this->viewData["action"] .=
                 "&productId=" . $this->productId;
         }
-
-        $this->generarXsfToken();
     }
 }
