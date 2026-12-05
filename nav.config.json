@@ -1,16 +1,6 @@
 {
   "public": [
     {
-      "id": "Menu_Catalogo",
-      "nav_url": "index.php?page=Checkout_Catalogo",
-      "nav_label": "<i class=\"fas fa-ship\"></i>&nbsp;Salidas Disponibles"
-    },
-    {
-      "id": "Menu_Cart",
-      "nav_url": "index.php?page=Checkout_Cart",
-      "nav_label": "<i class=\"fas fa-shopping-cart\"></i>&nbsp;Mi Carretilla"
-    },
-    {
       "id": "Menu_SignIn",
       "nav_url": "index.php?page=Sec_Login",
       "nav_label": "<i class=\"fas fa-sign-in-alt\"></i>&nbsp;Iniciar Sesión"
