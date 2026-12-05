@@ -10,8 +10,10 @@ use Views\Renderer;
 
 class Register extends PublicController
 {
+    private $txtName = "";
     private $txtEmail = "";
     private $txtPswd = "";
+    private $errorName = "";
     private $errorEmail = "";
     private $errorPswd = "";
     private $hasErrors = false;
@@ -30,14 +32,20 @@ class Register extends PublicController
 
                 Renderer::render(
                     "security/sigin",
-                    get_object_vars($this)
+                    $this->getViewData()
                 );
 
                 return;
             }
 
-            $this->txtEmail = $_POST["txtEmail"] ?? "";
+            $this->txtName = trim((string) ($_POST["txtName"] ?? ""));
+            $this->txtEmail = strtolower(trim((string) ($_POST["txtEmail"] ?? "")));
             $this->txtPswd = $_POST["txtPswd"] ?? "";
+
+            if (mb_strlen($this->txtName) > 80) {
+                $this->errorName = "El nombre no puede superar 80 caracteres";
+                $this->hasErrors = true;
+            }
 
             if (!Validators::IsValidEmail($this->txtEmail)) {
 
@@ -54,10 +62,13 @@ class Register extends PublicController
             if (!$this->hasErrors) {
 
                 try {
-
-                    if (\Dao\Security\Security::newUsuario(
+                    if (\Dao\Security\Security::getUsuarioByEmail($this->txtEmail)) {
+                        $this->errorEmail = "Este correo ya se encuentra registrado.";
+                        $this->hasErrors = true;
+                    } elseif (\Dao\Security\Security::newUsuario(
                         $this->txtEmail,
-                        $this->txtPswd
+                        $this->txtPswd,
+                        $this->txtName
                     )) {
 
                         Site::redirectToWithMsg(
@@ -66,10 +77,10 @@ class Register extends PublicController
                         );
 
                         return;
+                    } else {
+                        $this->errorEmail = "No se pudo registrar el usuario.";
+                        $this->hasErrors = true;
                     }
-
-                    $this->errorEmail = "No se pudo registrar el usuario.";
-                    $this->hasErrors = true;
 
                 } catch (\Throwable $ex) {
 
@@ -86,7 +97,21 @@ class Register extends PublicController
 
         Renderer::render(
             "security/sigin",
-            get_object_vars($this)
+            $this->getViewData()
         );
+    }
+
+    private function getViewData(): array
+    {
+        return [
+            "txtName" => \Utilities\Html::esc($this->txtName),
+            "txtEmail" => \Utilities\Html::esc($this->txtEmail),
+            "txtPswd" => "",
+            "errorName" => \Utilities\Html::esc($this->errorName),
+            "errorEmail" => \Utilities\Html::esc($this->errorEmail),
+            "errorPswd" => \Utilities\Html::esc($this->errorPswd),
+            "hasErrors" => $this->hasErrors,
+            "xsftoken" => $this->xsftoken
+        ];
     }
 }

@@ -31,13 +31,12 @@ class Security extends \Dao\Table
         if ($filter == "" && $page == -1 && $items == 0) {
             $sqlstr = "SELECT * FROM usuario;";
         } else {
-            //TODO: Terminar consultas FACET
-            if ($page = -1 and $items = 0) {
-                $sqlstr = sprintf("SELECT * FROM usuarios %s;", $filter);
+            if ($page == -1 && $items == 0) {
+                $sqlstr = sprintf("SELECT * FROM usuario %s;", $filter);
             } else {
-                $offset = ($page -1 * $items);
+                $offset = ($page - 1) * $items;
                 $sqlstr = sprintf(
-                    "SELECT * FROM usuarios %s limit %d, %d;",
+                    "SELECT * FROM usuario %s limit %d, %d;",
                     $filter,
                     $offset,
                     $items
@@ -47,8 +46,9 @@ class Security extends \Dao\Table
         return self::obtenerRegistros($sqlstr, array());
     }
 
-    static public function newUsuario($email, $password)
+    static public function newUsuario($email, $password, $userName = "")
     {
+        $email = strtolower(trim((string) $email));
         if (!\Utilities\Validators::IsValidEmail($email)) {
             throw new Exception("Correo no es válido");
         }
@@ -67,8 +67,13 @@ class Security extends \Dao\Table
         unset($newUser["userfching"]);
         unset($newUser["userpswdchg"]);
 
+        $cleanName = trim((string) $userName);
+        if ($cleanName === "") {
+            $cleanName = explode("@", $email)[0] ?: "Cliente";
+        }
+
         $newUser["useremail"] = $email;
-        $newUser["username"] = "John Doe";
+        $newUser["username"] = mb_substr($cleanName, 0, 80);
         $newUser["userpswd"] = $hashedPassword;
         $newUser["userpswdest"] = Estados::ACTIVO;
         $newUser["userpswdexp"] = date('Y-m-d', time() + 7776000);
@@ -316,7 +321,7 @@ class Security extends \Dao\Table
 
     static public function removeFeatureFromRol($fncod, $rolescod)
     {
-        $sqldel = "UPDATE funciones_roles set roleuserest='INA'
+        $sqldel = "UPDATE funciones_roles set fnrolest='INA'
         where fncod=:fncod and rolescod=:rolescod;";
         return self::executeNonQuery(
             $sqldel,

@@ -1,58 +1,106 @@
 <?php
-/**
- * PHP Version 7.2
- * Checkout
- *
- * @category Controller
- * @package  Controllers\Checkout
- * @author   Orlando J Betancourth <orlando.betancourth@gmail.com>
- * @license  Comercial http://
- * @version  CVS:1.0.0
- * @link     http://url.com
- */
- namespace Controllers\Checkout;
 
-// ---------------------------------------------------------------
-// Sección de imports
-// ---------------------------------------------------------------
-use Controllers\PrivateController;
+namespace Controllers\Checkout;
 
-/**
- * Catalogo
- *
- * @category Public
- * @package  Controllers\Checkout;
- * @author   Orlando J Betancourth <orlando.betancourth@gmail.com>
- * @license  MIT http://
- * @link     http://
- */
-class Catalogo extends PrivateController
+use Controllers\PublicController;
+use Dao\Cart\Cart as DaoCart;
+use Dao\Productos\Productos as DaoProductos;
+use Utilities\Cart\CartFns;
+use Utilities\Html;
+use Utilities\Security;
+use Views\Renderer;
+
+class Catalogo extends PublicController
 {
-    /**
-     * Runs the controller
-     *
-     * @return void
-     */
-    public function run():void
+    private $partialName = "";
+    private $rutacod = 0;
+    private $srvcod = 0;
+    private $mensaje = "";
+    private $error = "";
+
+    public function run(): void
     {
-        // code
-        $producto = \Dao\Productos::getAll();
-        $carretilla = \Dao\Carretilla::getAll(\Utilities\Security::getUserId());
+        $isLogged = Security::isLogged();
+        $ownerId = $isLogged ? (int) Security::getUserId() : CartFns::getAnonCartId(true);
 
-        $carrAssoc = array();
-        foreach($carretilla as $carr) {
-            $carrAssoc[$carr["prdcod"]] = $carr;
-        }
-
-        foreach($producto as $prod) {
-            if (isset($carrAssoc[$prod["prdcod"]])) {
-                $prod["enCarretilla"] = true;
+        if ($this->isPostBack()) {
+            if (!Security::verifyCsrf($_POST["xsftoken"] ?? "")) {
+                $this->error = "Token de seguridad invalido. Intenta de nuevo.";
             } else {
-                $prod["enCarretilla"] = false;
+                $productId = intval($_POST["productId"] ?? 0);
+                $cantidad = intval($_POST["cantidad"] ?? 0);
+                $res = DaoCart::addOrUpdateItem($isLogged, $ownerId, $productId, $cantidad, false);
+                if ($res["ok"]) {
+                    $this->mensaje = $res["msg"];
+                } else {
+                    $this->error = $res["msg"];
+                }
             }
         }
-        \Views\Renderer::render("abc", array("productos" => $producto));
+
+        $this->partialName = trim((string) ($_GET["partialName"] ?? ""));
+        $this->rutacod = intval($_GET["rutacod"] ?? 0);
+        $this->srvcod = intval($_GET["srvcod"] ?? 0);
+
+        $salidas = DaoCart::getSalidasDisponibles($this->partialName, $this->rutacod, $this->srvcod);
+        $cartSummary = DaoCart::getCartSummary($isLogged, $ownerId);
+
+        $inCartMap = [];
+        foreach ($cartSummary["items"] as $cItem) {
+            $inCartMap[(int) $cItem["productId"]] = (int) $cItem["crrctd"];
+        }
+
+        foreach ($salidas as &$salida) {
+            $pid = (int) $salida["productId"];
+            $salida["productPriceFmt"] = number_format((float) $salida["productPrice"], 2);
+            $salida["productSalidaFmt"] = $salida["productSalida"]
+                ? date("d/m/Y H:i", strtotime($salida["productSalida"]))
+                : "Por confirmar";
+            $salida["enCarretilla"] = isset($inCartMap[$pid]);
+            $salida["qtyEnCarretilla"] = $inCartMap[$pid] ?? 0;
+            $salida["tieneCupo"] = intval($salida["availableStock"]) > 0;
+        }
+        unset($salida);
+
+        $salidas = Html::escFilas($salidas, [
+            "productName",
+            "productDescription",
+            "productImgUrl",
+            "rutaorigen",
+            "rutadestino",
+            "srvnom",
+            "srvdsc"
+        ]);
+
+        $rutas = Html::escFilas(DaoProductos::getRutas(), ["rutaorigen", "rutadestino"]);
+        foreach ($rutas as &$r) {
+            $r["selected"] = intval($r["rutacod"]) === $this->rutacod;
+        }
+        unset($r);
+
+        $servicios = Html::escFilas(DaoProductos::getServicios(), ["srvnom"]);
+        foreach ($servicios as &$s) {
+            $s["selected"] = intval($s["srvcod"]) === $this->srvcod;
+        }
+        unset($s);
+
+        $viewData = [
+            "partialName" => Html::esc($this->partialName),
+            "rutas" => $rutas,
+            "servicios" => $servicios,
+            "salidas" => $salidas,
+            "hasSalidas" => count($salidas) > 0,
+            "salidasCount" => count($salidas),
+            "cartCount" => $cartSummary["totalItems"],
+            "cartLibras" => $cartSummary["totalLibras"],
+            "cartTotal" => $cartSummary["totalAmount"],
+            "mensaje" => Html::esc($this->mensaje),
+            "hasMensaje" => $this->mensaje !== "",
+            "error" => Html::esc($this->error),
+            "hasError" => $this->error !== "",
+            "xsftoken" => Security::csrfToken()
+        ];
+
+        Renderer::render("checkout/catalogo", $viewData);
     }
 }
-
-?>

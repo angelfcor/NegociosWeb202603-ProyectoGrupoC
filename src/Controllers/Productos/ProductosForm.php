@@ -234,6 +234,16 @@ class ProductosForm extends PrivateController
             return false;
         }
 
+        $fechaSalidaSql = date("Y-m-d H:i:s", strtotime($this->productSalida));
+        if (DaoProductos::existeDuplicado(
+            $this->productName,
+            $fechaSalidaSql,
+            $this->productId
+        )) {
+            $this->error = "Ya existe una salida con ese nombre y fecha";
+            return false;
+        }
+
         return true;
     }
 

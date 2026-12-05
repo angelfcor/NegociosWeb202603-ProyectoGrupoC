@@ -28,7 +28,7 @@
         </div>
         <div class="row my-3">
             <label class="col-12 col-m-5 col-l-4" for="rutaest">Estado</label>
-            <select {{readonly}} class="col-12 col-m-7 col-l-8" name="rutaest" id="rutaest">
+            <select {{disabled}} class="col-12 col-m-7 col-l-8" name="rutaest" id="rutaest">
                 <option value="ACT" {{rutaest_act}}>Activa</option>
                 <option value="INA" {{rutaest_ina}}>Inactiva</option>
             </select>

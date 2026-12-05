@@ -25,6 +25,7 @@ class RutasForm extends PrivateController
         "DEL" => "Desactivar la ruta %s"
     ];
     private $readonly = "";
+    private $disabled = "";
     private $showGuardar = true;
     private $error = "";
     private $ruta = [
@@ -75,6 +76,8 @@ class RutasForm extends PrivateController
 
         $this->readonly = ($this->mode === "DSP" || $this->mode === "DEL")
             ? "readonly" : "";
+        $this->disabled = ($this->mode === "DSP" || $this->mode === "DEL")
+            ? "disabled" : "";
         $this->showGuardar = $this->mode !== "DSP";
 
         if ($this->mode !== "INS") {
@@ -207,6 +210,7 @@ class RutasForm extends PrivateController
         $this->viewData["rutadestino_error"] = Html::esc($this->ruta["rutadestino_error"] ?? "");
         $this->viewData["rutaest_error"] = Html::esc($this->ruta["rutaest_error"] ?? "");
         $this->viewData["readonly"] = $this->readonly;
+        $this->viewData["disabled"] = $this->disabled;
         $this->viewData["showGuardar"] = $this->showGuardar;
         $this->viewData["btnTexto"] = $this->mode === "DEL" ? "Desactivar" : "Guardar";
         $this->viewData["xsftoken"] = Security::csrfToken();

@@ -158,6 +158,37 @@ ALTER TABLE `products`
     ADD CONSTRAINT `products_ruta_key` FOREIGN KEY (`rutacod`) REFERENCES `rutas` (`rutacod`) ON DELETE NO ACTION ON UPDATE NO ACTION,
     ADD CONSTRAINT `products_srv_key` FOREIGN KEY (`srvcod`) REFERENCES `servicios` (`srvcod`) ON DELETE NO ACTION ON UPDATE NO ACTION;
 
+CREATE TABLE `ordenes` (
+    `ordencod` bigint(12) NOT NULL AUTO_INCREMENT,
+    `usercod` bigint(10) NOT NULL,
+    `ordenfch` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `ordentotal` decimal(12, 2) NOT NULL,
+    `ordenmoneda` varchar(10) NOT NULL DEFAULT 'USD',
+    `ordenest` varchar(20) NOT NULL DEFAULT 'PENDIENTE',
+    `paypal_order_id` varchar(128) DEFAULT NULL,
+    `paypal_capture_id` varchar(128) DEFAULT NULL,
+    `paypal_payer_email` varchar(120) DEFAULT NULL,
+    `paypal_raw` mediumtext DEFAULT NULL,
+    PRIMARY KEY (`ordencod`),
+    UNIQUE KEY `paypal_order_id_UNIQUE` (`paypal_order_id`),
+    KEY `ordenes_user_idx` (`usercod`),
+    CONSTRAINT `ordenes_user_key` FOREIGN KEY (`usercod`) REFERENCES `usuario` (`usercod`) ON DELETE NO ACTION ON UPDATE NO ACTION
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+
+CREATE TABLE `ordenes_detalle` (
+    `ordendetcod` bigint(12) NOT NULL AUTO_INCREMENT,
+    `ordencod` bigint(12) NOT NULL,
+    `productId` int(11) NOT NULL,
+    `cantidad` int(11) NOT NULL,
+    `precio_unitario` decimal(12, 2) NOT NULL,
+    `subtotal` decimal(12, 2) NOT NULL,
+    PRIMARY KEY (`ordendetcod`),
+    KEY `ordendet_orden_idx` (`ordencod`),
+    KEY `ordendet_prod_idx` (`productId`),
+    CONSTRAINT `ordendet_orden_key` FOREIGN KEY (`ordencod`) REFERENCES `ordenes` (`ordencod`) ON DELETE CASCADE ON UPDATE NO ACTION,
+    CONSTRAINT `ordendet_prod_key` FOREIGN KEY (`productId`) REFERENCES `products` (`productId`) ON DELETE NO ACTION ON UPDATE NO ACTION
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+
 -- ENCAEX Cupos: datos de prueba. TODOS LOS DATOS SON INVENTADOS (precios, capacidades, fechas).
 USE `encaex`;
 
@@ -235,6 +266,25 @@ INSERT INTO `funciones_roles` (`rolescod`, `fncod`, `fnrolest`, `fnexp`) VALUES
     ('administrador', 'Controllers\\Productos\\DEL', 'ACT', NULL),
     ('administrador', 'Menu_Productos', 'ACT', NULL);
 
+-- ---------------------------------------------------------------------------
+-- Permisos de Catalogo, Carretilla y Ordenes (Cliente y Administrador)
+-- ---------------------------------------------------------------------------
+INSERT INTO `funciones` (`fncod`, `fndsc`, `fnest`, `fntyp`) VALUES
+    ('Menu_Catalogo', 'Menu: Salidas Disponibles', 'ACT', 'MNU'),
+    ('Menu_Cart', 'Menu: Mi Carretilla', 'ACT', 'MNU'),
+    ('Menu_Ordenes', 'Menu: Mis Ordenes', 'ACT', 'MNU'),
+    ('Controllers\\Checkout\\Ordenes', 'Historial de ordenes del cliente', 'ACT', 'CTR');
+
+INSERT INTO `funciones_roles` (`rolescod`, `fncod`, `fnrolest`, `fnexp`) VALUES
+    ('cliente', 'Menu_Catalogo', 'ACT', NULL),
+    ('cliente', 'Menu_Cart', 'ACT', NULL),
+    ('cliente', 'Menu_Ordenes', 'ACT', NULL),
+    ('cliente', 'Controllers\\Checkout\\Ordenes', 'ACT', NULL),
+    ('administrador', 'Menu_Catalogo', 'ACT', NULL),
+    ('administrador', 'Menu_Cart', 'ACT', NULL),
+    ('administrador', 'Menu_Ordenes', 'ACT', NULL),
+    ('administrador', 'Controllers\\Checkout\\Ordenes', 'ACT', NULL);
+
 -- Usuarios de prueba. Las contrasenas dependen de PWD_HASH=ChangeThisSecretAsap en parameters.env.
 --   admin@encaex.test    /  Admin#2026x
 --   cliente@encaex.test  /  Cliente#2026x
@@ -267,15 +317,15 @@ INSERT INTO `servicios` (`srvcod`, `srvnom`, `srvdsc`, `srvest`) VALUES
 INSERT INTO `products`
     (`productName`, `productDescription`, `productPrice`, `productImgUrl`, `productStock`, `productCapacidad`, `productSalida`, `rutacod`, `srvcod`, `productStatus`)
 VALUES
-    ('One Box · Miami → San Pedro Sula', 'Salida semanal de One Box.', 2.50, 'public/imgs/hero/1.jpg', 520, 800, '2026-12-03 18:00:00', 1, 1, 'ACT'),
-    ('One Box · Miami → San Pedro Sula', 'Salida semanal de One Box.', 2.50, 'public/imgs/hero/1.jpg', 800, 800, '2026-12-10 18:00:00', 1, 1, 'ACT'),
-    ('One Box · Miami → San Pedro Sula', 'Salida semanal de One Box.', 2.50, 'public/imgs/hero/1.jpg', 800, 800, '2026-12-17 18:00:00', 1, 1, 'ACT'),
-    ('One Box · Miami → San Pedro Sula', 'Salida semanal de One Box.', 2.50, 'public/imgs/hero/1.jpg', 800, 800, '2026-12-24 18:00:00', 1, 1, 'ACT'),
-    ('Carga consolidada · Miami → Tegucigalpa', 'Salida semanal de carga consolidada.', 1.90, 'public/imgs/hero/2.jpg', 0, 2000, '2026-12-03 20:00:00', 2, 2, 'ACT'),
-    ('Carga consolidada · Miami → Tegucigalpa', 'Salida semanal de carga consolidada.', 1.90, 'public/imgs/hero/2.jpg', 1350, 2000, '2026-12-10 20:00:00', 2, 2, 'ACT'),
-    ('Carga consolidada · Miami → Tegucigalpa', 'Salida semanal de carga consolidada.', 1.90, 'public/imgs/hero/2.jpg', 2000, 2000, '2026-12-17 20:00:00', 2, 2, 'ACT'),
-    ('Carga consolidada · Miami → Tegucigalpa', 'Salida semanal de carga consolidada.', 1.90, 'public/imgs/hero/2.jpg', 2000, 2000, '2026-12-24 20:00:00', 2, 2, 'ACT'),
-    ('Distribucion nacional · San Pedro Sula → Tegucigalpa', 'Salida de carga nacional.', 0.85, 'public/imgs/hero/3.jpg', 1100, 1500, '2026-12-03 07:00:00', 3, 3, 'ACT'),
-    ('Distribucion nacional · San Pedro Sula → Tegucigalpa', 'Salida de carga nacional.', 0.85, 'public/imgs/hero/3.jpg', 1500, 1500, '2026-12-10 07:00:00', 3, 3, 'ACT'),
-    ('Distribucion nacional · San Pedro Sula → Tegucigalpa', 'Salida de carga nacional.', 0.85, 'public/imgs/hero/3.jpg', 1500, 1500, '2026-12-17 07:00:00', 3, 3, 'ACT'),
-    ('Distribucion nacional · San Pedro Sula → Tegucigalpa', 'Salida de carga nacional.', 0.85, 'public/imgs/hero/3.jpg', 1500, 1500, '2026-12-24 07:00:00', 3, 3, 'ACT');
+    ('One Box Â· Miami â†’ San Pedro Sula', 'Salida semanal de One Box.', 2.50, 'public/imgs/hero/1.jpg', 520, 800, '2026-12-03 18:00:00', 1, 1, 'ACT'),
+    ('One Box Â· Miami â†’ San Pedro Sula', 'Salida semanal de One Box.', 2.50, 'public/imgs/hero/1.jpg', 800, 800, '2026-12-10 18:00:00', 1, 1, 'ACT'),
+    ('One Box Â· Miami â†’ San Pedro Sula', 'Salida semanal de One Box.', 2.50, 'public/imgs/hero/1.jpg', 800, 800, '2026-12-17 18:00:00', 1, 1, 'ACT'),
+    ('One Box Â· Miami â†’ San Pedro Sula', 'Salida semanal de One Box.', 2.50, 'public/imgs/hero/1.jpg', 800, 800, '2026-12-24 18:00:00', 1, 1, 'ACT'),
+    ('Carga consolidada Â· Miami â†’ Tegucigalpa', 'Salida semanal de carga consolidada.', 1.90, 'public/imgs/hero/2.jpg', 0, 2000, '2026-12-03 20:00:00', 2, 2, 'ACT'),
+    ('Carga consolidada Â· Miami â†’ Tegucigalpa', 'Salida semanal de carga consolidada.', 1.90, 'public/imgs/hero/2.jpg', 1350, 2000, '2026-12-10 20:00:00', 2, 2, 'ACT'),
+    ('Carga consolidada Â· Miami â†’ Tegucigalpa', 'Salida semanal de carga consolidada.', 1.90, 'public/imgs/hero/2.jpg', 2000, 2000, '2026-12-17 20:00:00', 2, 2, 'ACT'),
+    ('Carga consolidada Â· Miami â†’ Tegucigalpa', 'Salida semanal de carga consolidada.', 1.90, 'public/imgs/hero/2.jpg', 2000, 2000, '2026-12-24 20:00:00', 2, 2, 'ACT'),
+    ('Distribucion nacional Â· San Pedro Sula â†’ Tegucigalpa', 'Salida de carga nacional.', 0.85, 'public/imgs/hero/3.jpg', 1100, 1500, '2026-12-03 07:00:00', 3, 3, 'ACT'),
+    ('Distribucion nacional Â· San Pedro Sula â†’ Tegucigalpa', 'Salida de carga nacional.', 0.85, 'public/imgs/hero/3.jpg', 1500, 1500, '2026-12-10 07:00:00', 3, 3, 'ACT'),
+    ('Distribucion nacional Â· San Pedro Sula â†’ Tegucigalpa', 'Salida de carga nacional.', 0.85, 'public/imgs/hero/3.jpg', 1500, 1500, '2026-12-17 07:00:00', 3, 3, 'ACT'),
+    ('Distribucion nacional Â· San Pedro Sula â†’ Tegucigalpa', 'Salida de carga nacional.', 0.85, 'public/imgs/hero/3.jpg', 1500, 1500, '2026-12-24 07:00:00', 3, 3, 'ACT');

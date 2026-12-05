@@ -76,6 +76,25 @@ INSERT INTO `funciones_roles` (`rolescod`, `fncod`, `fnrolest`, `fnexp`) VALUES
     ('administrador', 'Controllers\\Productos\\DEL', 'ACT', NULL),
     ('administrador', 'Menu_Productos', 'ACT', NULL);
 
+-- ---------------------------------------------------------------------------
+-- Permisos de Catalogo, Carretilla y Ordenes (Cliente y Administrador)
+-- ---------------------------------------------------------------------------
+INSERT INTO `funciones` (`fncod`, `fndsc`, `fnest`, `fntyp`) VALUES
+    ('Menu_Catalogo', 'Menu: Salidas Disponibles', 'ACT', 'MNU'),
+    ('Menu_Cart', 'Menu: Mi Carretilla', 'ACT', 'MNU'),
+    ('Menu_Ordenes', 'Menu: Mis Ordenes', 'ACT', 'MNU'),
+    ('Controllers\\Checkout\\Ordenes', 'Historial de ordenes del cliente', 'ACT', 'CTR');
+
+INSERT INTO `funciones_roles` (`rolescod`, `fncod`, `fnrolest`, `fnexp`) VALUES
+    ('cliente', 'Menu_Catalogo', 'ACT', NULL),
+    ('cliente', 'Menu_Cart', 'ACT', NULL),
+    ('cliente', 'Menu_Ordenes', 'ACT', NULL),
+    ('cliente', 'Controllers\\Checkout\\Ordenes', 'ACT', NULL),
+    ('administrador', 'Menu_Catalogo', 'ACT', NULL),
+    ('administrador', 'Menu_Cart', 'ACT', NULL),
+    ('administrador', 'Menu_Ordenes', 'ACT', NULL),
+    ('administrador', 'Controllers\\Checkout\\Ordenes', 'ACT', NULL);
+
 -- Usuarios de prueba. Las contrasenas dependen de PWD_HASH=ChangeThisSecretAsap en parameters.env.
 --   admin@encaex.test    /  Admin#2026x
 --   cliente@encaex.test  /  Cliente#2026x

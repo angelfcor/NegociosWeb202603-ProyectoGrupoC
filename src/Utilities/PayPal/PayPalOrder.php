@@ -48,13 +48,11 @@ class PayPalOrder
         "name" => "",
         "description" => "",
         "sku" => "",
-        "unit_amount" =>
-        array(
+        "unit_amount" => array(
             "currency_code" => "USD",
             "value" => "0.00",
         ),
-        "tax" =>
-        array(
+        "tax" => array(
             "currency_code" => "USD",
             "value" => "0.00",
         ),
@@ -69,13 +67,17 @@ class PayPalOrder
 
     public function addItem($name, $description, $sku, $price, $tax, $quantity, $category)
     {
+        $unitPrice = round((float) $price, 2);
+        $unitTax = round((float) $tax, 2);
+        $qty = max(1, (int) $quantity);
+
         $newItem = $this->_itemTemplate;
-        $newItem["name"] = $name;
-        $newItem["description"] = $description;
-        $newItem["sku"] = $sku;
-        $newItem["unit_amount"]["value"] = (string) $price;
-        $newItem["tax"]["value"] = (string) $tax;
-        $newItem["quantity"] = (string) $quantity;
+        $newItem["name"] = mb_substr((string) $name, 0, 127);
+        $newItem["description"] = mb_substr((string) $description, 0, 127);
+        $newItem["sku"] = mb_substr((string) $sku, 0, 127);
+        $newItem["unit_amount"]["value"] = number_format($unitPrice, 2, ".", "");
+        $newItem["tax"]["value"] = number_format($unitTax, 2, ".", "");
+        $newItem["quantity"] = (string) $qty;
         $newItem["category"] = $category;
 
         $this->addToBody($newItem);
@@ -85,22 +87,22 @@ class PayPalOrder
     {
         $itemTotal = (float) $this->_body["purchase_units"][0]["amount"]["breakdown"]["item_total"]["value"];
         $taxTotal = (float) $this->_body["purchase_units"][0]["amount"]["breakdown"]["tax_total"]["value"];
-        $total = (float) $this->_body["purchase_units"][0]["amount"]["value"];
 
         $this->_body["purchase_units"][0]["items"][] = $newItem;
-        $itemTotal += ((float) $newItem["unit_amount"]["value"]  *  (float) $newItem["quantity"]);
-        $taxTotal += ((float) $newItem["tax"]["value"]  *  (float) $newItem["quantity"]);
-        $total = $itemTotal + $taxTotal;
+        $qty = (int) $newItem["quantity"];
+        $itemTotal = round($itemTotal + ((float) $newItem["unit_amount"]["value"] * $qty), 2);
+        $taxTotal = round($taxTotal + ((float) $newItem["tax"]["value"] * $qty), 2);
+        $total = round($itemTotal + $taxTotal, 2);
 
-        $this->_body["purchase_units"][0]["amount"]["breakdown"]["item_total"]["value"] = (string) $itemTotal;
-        $this->_body["purchase_units"][0]["amount"]["breakdown"]["tax_total"]["value"] = (string) $taxTotal;
-        $this->_body["purchase_units"][0]["amount"]["value"] = (string) $total;
+        $this->_body["purchase_units"][0]["amount"]["breakdown"]["item_total"]["value"] = number_format($itemTotal, 2, ".", "");
+        $this->_body["purchase_units"][0]["amount"]["breakdown"]["tax_total"]["value"] = number_format($taxTotal, 2, ".", "");
+        $this->_body["purchase_units"][0]["amount"]["value"] = number_format($total, 2, ".", "");
     }
 
-    public function  __construct($referenceID, $cancel_url, $return_url)
+    public function __construct($referenceID, $cancel_url, $return_url)
     {
         $this->_body["purchase_units"][] = $this->_purchaseUnitTemplate;
-        $this->_body["purchase_units"][0]["reference_id"] = (string) $referenceID;
+        $this->_body["purchase_units"][0]["reference_id"] = mb_substr((string) $referenceID, 0, 127);
         $this->_body["application_context"]["cancel_url"] = $cancel_url;
         $this->_body["application_context"]["return_url"] = $return_url;
     }

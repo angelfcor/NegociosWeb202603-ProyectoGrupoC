@@ -1,36 +1,54 @@
 <?php
-/**
- * PHP Version 7.2
- *
- * @category Public
- * @package  Controllers
- * @author   Orlando J Betancourth <orlando.betancourth@gmail.com>
- * @license  MIT http://
- * @version  CVS:1.0.0
- * @link     http://
- */
+
 namespace Controllers;
 
-/**
- * Index Controller
- *
- * @category Public
- * @package  Controllers
- * @author   Orlando J Betancourth <orlando.betancourth@gmail.com>
- * @license  MIT http://
- * @link     http://
- */
+use Dao\Cart\Cart as DaoCart;
+use Utilities\Cart\CartFns;
+use Utilities\Html;
+use Utilities\Security;
+
 class Index extends PublicController
 {
-    /**
-     * Index run method
-     *
-     * @return void
-     */
-    public function run() :void
+    public function run(): void
     {
-        $viewData = array();
+        $salidas = DaoCart::getSalidasDisponibles();
+        $destacadas = array_slice($salidas, 0, 6);
+
+        foreach ($destacadas as &$item) {
+            $item["productPriceFmt"] = number_format((float) $item["productPrice"], 2);
+            $item["productSalidaFmt"] = $item["productSalida"]
+                ? date("d/m/Y H:i", strtotime($item["productSalida"]))
+                : "Por confirmar";
+            $item["tieneCupo"] = intval($item["availableStock"]) > 0;
+        }
+        unset($item);
+
+        $destacadas = Html::escFilas($destacadas, [
+            "productName",
+            "productDescription",
+            "productImgUrl",
+            "rutaorigen",
+            "rutadestino",
+            "srvnom"
+        ]);
+
+        $isLogged = Security::isLogged();
+        $ownerId = $isLogged ? (int) Security::getUserId() : CartFns::getAnonCartId(false);
+        $cartSummary = $ownerId ? DaoCart::getCartSummary($isLogged, $ownerId) : [
+            "totalItems" => 0,
+            "totalLibras" => 0,
+            "totalAmount" => "0.00"
+        ];
+
+        $viewData = [
+            "destacadas" => $destacadas,
+            "hasDestacadas" => count($destacadas) > 0,
+            "cartCount" => $cartSummary["totalItems"],
+            "cartLibras" => $cartSummary["totalLibras"],
+            "cartTotal" => $cartSummary["totalAmount"],
+            "isLogged" => $isLogged
+        ];
+
         \Views\Renderer::render("index", $viewData);
     }
 }
-?>
