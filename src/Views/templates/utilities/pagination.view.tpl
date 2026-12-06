@@ -1,6 +1,9 @@
 <section class="pagination">
   <form action="{{url}}" method="get" id="pagination">
     <input type="hidden" name="page" value="{{page}}" />
+    {{foreach queryParams}}
+    <input type="hidden" name="{{name}}" value="{{value}}" />
+    {{endfor queryParams}}
     <label for="itemsPerPage">Filas por página</label>
     <select name="itemsPerPage" id="itemsPerPage">
       <option value="1" {{itemsPerPage_1}}>1</option>

@@ -423,7 +423,7 @@ class Renderer
     public static function rewriteUrl($htmlTemplate)
     {
         $regexp_array = array(
-            'page '      => '(index.php\??[\w=&]*)',
+            'page '      => '(index.php\??[\w=&%+~.-]*)',
         );
 
         $tag_regexp = "/" . join("|", $regexp_array) . "/";
