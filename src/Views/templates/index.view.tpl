@@ -1,17 +1,17 @@
-<section class="depth-1 py-5 px-4 my-3">
+<section class="encaex-portada">
   <div class="grid align-center">
     <div class="col-12 col-m-8">
       <h1>ENCAEX Cupos</h1>
       <p>Reserva cupos en libras para tus envíos internacionales y nacionales con confirmación inmediata y pago seguro con PayPal.</p>
     </div>
-    <div class="col-12 col-m-4 right">
-      <a class="link mx-2" href="index.php?page=Checkout_Catalogo"><strong>Ver todas las salidas</strong></a>
-      <a class="link mx-2" href="index.php?page=Checkout_Cart"><strong>Carretilla ({{cartCount}})</strong></a>
+    <div class="col-12 col-m-4 encaex-portada-acciones">
+      <a class="btn" href="index.php?page=Checkout_Catalogo">Ver todas las salidas</a>
+      <a class="btn" href="index.php?page=Checkout_Cart">Carretilla ({{cartCount}})</a>
     </div>
   </div>
 </section>
 
-<section class="depth-1 py-4 px-4 my-3">
+<section class="encaex-portada">
   <h2>Próximas Salidas Disponibles</h2>
   {{if hasDestacadas}}
   <div class="WWList">

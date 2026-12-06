@@ -13,7 +13,7 @@
 <h1>Trabajar con <Modulo></h1>
 <section class="grid">
   <div class="row">
-    <form class="col-12 col-m-8" action="index.php" method="get">
+    <form class="col-12 col-m-8 encaex-filtros" action="index.php" method="get">
       <div class="flex align-center">
         <div class="col-8 row">
           <input type="hidden" name="page" value="<Modulo>_<Modulo>List">
@@ -39,20 +39,20 @@
       <tr>
         <th>
           {{ifnot OrderBy<Campo>}}
-          <a href="index.php?page=<Modulo>_<Modulo>List&orderBy=<campo>&orderDescending=0">Columna 1 <i class="fas fa-sort"></i></a>
+          <a class="orden" href="index.php?page=<Modulo>_<Modulo>List&orderBy=<campo>&orderDescending=0">Columna 1</a>
           {{endifnot OrderBy<Campo>}}
           {{if Order<Campo>Desc}}
-          <a href="index.php?page=<Modulo>_<Modulo>List&orderBy=clear&orderDescending=0">Columna 1 <i class="fas fa-sort-down"></i></a>
+          <a class="orden orden-desc" href="index.php?page=<Modulo>_<Modulo>List&orderBy=clear&orderDescending=0">Columna 1</a>
           {{endif Order<Campo>Desc}}
           {{if Order<Campo>}}
-          <a href="index.php?page=<Modulo>_<Modulo>List&orderBy=<campo>&orderDescending=1">Columna 1 <i class="fas fa-sort-up"></i></a>
+          <a class="orden orden-asc" href="index.php?page=<Modulo>_<Modulo>List&orderBy=<campo>&orderDescending=1">Columna 1</a>
           {{endif Order<Campo>}}
         </th>
         <th>Columna 2</th>
         <th>Estado</th>
         <th>
           {{if create}}
-          <a href="index.php?page=<Modulo>_<Modulo>Form&mode=INS">Nuevo</a>
+          <a class="acc acc-nuevo" href="index.php?page=<Modulo>_<Modulo>Form&mode=INS">Nuevo</a>
           {{endif create}}
         </th>
       </tr>
@@ -63,16 +63,16 @@
         <td>{{codigo}}</td>
         <td><a class="link" href="index.php?page=<Modulo>_<Modulo>Form&mode=DSP&codigo={{codigo}}">{{campo1}}</a></td>
         <td>{{campo2}}</td>
-        <td class="center">{{estadoDsc}}</td>
+        <td class="center"><span class="estado estado-{{estado}}">{{estadoDsc}}</span></td>
         <td class="center">
           {{if ~read}}
-          <a href="index.php?page=<Modulo>_<Modulo>Form&mode=DSP&codigo={{codigo}}">Ver</a>
+          <a class="acc acc-ver" href="index.php?page=<Modulo>_<Modulo>Form&mode=DSP&codigo={{codigo}}">Ver</a>
           {{endif ~read}}
           {{if ~update}}
-          <a href="index.php?page=<Modulo>_<Modulo>Form&mode=UPD&codigo={{codigo}}">Editar</a>
+          <a class="acc acc-editar" href="index.php?page=<Modulo>_<Modulo>Form&mode=UPD&codigo={{codigo}}">Editar</a>
           {{endif ~update}}
           {{if ~delete}}
-          <a href="index.php?page=<Modulo>_<Modulo>Form&mode=DEL&codigo={{codigo}}">Eliminar</a>
+          <a class="acc acc-eliminar" href="index.php?page=<Modulo>_<Modulo>Form&mode=DEL&codigo={{codigo}}">Eliminar</a>
           {{endif ~delete}}
         </td>
       </tr>

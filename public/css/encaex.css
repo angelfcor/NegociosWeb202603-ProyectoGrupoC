@@ -1,0 +1,330 @@
+/* ENCAEX Cupos: identidad visual. Se carga DESPUES de appstyle.css y lo sobrescribe.
+   REGLA: los colores se declaran UNA sola vez aqui; el resto usa var(--encaex-...). */
+
+:root {
+    --encaex-navy: #102949;
+    --encaex-navy-oscuro: #0a1c31;
+    --encaex-amarillo: #ffd43b;
+    --encaex-amarillo-oscuro: #f0be00;
+    --encaex-hielo: #eef2f8;
+    --encaex-gris: #64748b;
+    --encaex-borde: #d7dee8;
+    --encaex-blanco: #ffffff;
+    --encaex-rojo: #b3261e;
+    --encaex-verde: #1e7d4f;
+    --encaex-sombra: 0 6px 18px rgba(16, 41, 73, .12);
+}
+
+/* ---------- Base ---------- */
+body {
+    background-color: var(--encaex-blanco);
+    color: var(--encaex-navy);
+    font-family: 'Roboto', 'Segoe UI', Arial, sans-serif;
+}
+
+main {
+    max-width: 1180px;
+    margin: 52px auto 0;
+    padding: 1.5rem 1rem 3rem;
+}
+
+h1, h2, h3, h4 { color: var(--encaex-navy); }
+h1 { font-size: 1.7rem; }
+h2 { font-size: 1.3rem; }
+
+a, a:visited { color: var(--encaex-navy); }
+
+a.link {
+    color: var(--encaex-navy);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+a.link:hover { color: var(--encaex-amarillo-oscuro); }
+a.link::after { content: none; }
+
+.muted { color: var(--encaex-gris); font-size: .95rem; }
+.error { color: var(--encaex-rojo); font-weight: 600; }
+.depth-1 { box-shadow: var(--encaex-sombra); border-radius: .5rem; }
+
+/* ---------- Encabezado, menu y pie ---------- */
+header {
+    background-color: var(--encaex-navy);
+    color: var(--encaex-blanco);
+    box-shadow: 0 2px 10px rgba(16, 41, 73, .3);
+}
+header h1 { color: var(--encaex-blanco); font-size: 1.35rem; letter-spacing: .02em; }
+header .username { color: var(--encaex-blanco); }
+header .username a { color: var(--encaex-blanco); }
+header nav { background-color: var(--encaex-navy); }
+header nav ul { border-top-color: rgba(255, 255, 255, .18); }
+header ul li { border-color: rgba(255, 255, 255, .18); }
+header ul li a, header ul li span {
+    color: var(--encaex-blanco) !important;
+    align-items: center;
+    gap: .45rem;
+}
+header ul li a:hover {
+    background-color: var(--encaex-amarillo);
+    color: var(--encaex-navy) !important;
+}
+.hmb { background-color: var(--encaex-blanco); }
+.ico { vertical-align: -.2em; flex: none; }
+
+footer { background-color: var(--encaex-navy); color: var(--encaex-blanco); }
+
+/* En escritorio el menu va en linea; en movil sigue siendo off-canvas. */
+@media (min-width: 768px) {
+    header { flex-wrap: nowrap; gap: .5rem; }
+    header .menu_toggle_icon { display: none; }
+    header nav {
+        position: static !important;
+        transform: none !important;
+        width: auto !important;
+        height: auto !important;
+        margin-top: 0 !important;
+        bottom: auto !important;
+        background-color: transparent;
+        overflow: visible;
+    }
+    header nav ul { display: flex; flex-wrap: wrap; align-items: center; }
+    header ul li { border-bottom: 0; border-right: 1px solid rgba(255, 255, 255, .18); }
+    header ul li:last-child { border-right: 0; }
+    header ul li a { padding: .55rem .8rem; }
+    header .username { margin-left: auto; margin-right: 1rem; }
+}
+
+/* ---------- Botones ---------- */
+button, a.btn {
+    background-color: var(--encaex-navy);
+    color: var(--encaex-blanco);
+    border: 2px solid var(--encaex-navy);
+    border-radius: .35rem;
+    padding: .55rem 1.1rem;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+}
+button:hover, a.btn:hover {
+    background-color: var(--encaex-amarillo);
+    border-color: var(--encaex-amarillo);
+    color: var(--encaex-navy);
+    box-shadow: 0 3px 10px rgba(16, 41, 73, .25);
+}
+button.primary {
+    background-color: var(--encaex-amarillo);
+    border-color: var(--encaex-amarillo);
+    color: var(--encaex-navy);
+}
+button.primary:hover {
+    background-color: var(--encaex-navy);
+    border-color: var(--encaex-navy);
+    color: var(--encaex-blanco);
+}
+a.btn { border-radius: .35rem; }
+
+/* ---------- Tablas ---------- */
+.WWList table {
+    border-collapse: collapse;
+    background-color: var(--encaex-blanco);
+    border: 1px solid var(--encaex-borde);
+    border-radius: .5rem;
+    overflow: hidden;
+    box-shadow: var(--encaex-sombra);
+}
+.WWList table thead { background-color: var(--encaex-navy); color: var(--encaex-blanco); }
+.WWList table thead th, .WWList table tbody td {
+    padding: .6rem .7rem;
+    border-bottom: 1px solid var(--encaex-borde);
+    text-align: left;
+    vertical-align: middle;
+}
+.WWList table thead th { font-size: .82rem; letter-spacing: .03em; }
+.WWList table tbody tr:nth-child(2n) { background-color: var(--encaex-hielo); }
+.WWList table tbody tr:hover { outline-color: var(--encaex-amarillo); background-color: #fff9e0; }
+.WWList table thead th a, .WWList table thead th a:visited {
+    color: var(--encaex-blanco);
+    font-weight: 700;
+    text-decoration: none;
+}
+.WWList table thead th a:hover { color: var(--encaex-amarillo); }
+.WWList table thead th a::after { color: var(--encaex-amarillo); font-size: .8em; }
+.WWList table tbody td a, .WWList table tbody td a:visited { color: var(--encaex-navy); }
+.WWList table tbody td.center, .WWList table thead th.center { text-align: center; white-space: nowrap; }
+
+/* Orden de columnas: los indicadores se dibujan con CSS, sin iconos externos. */
+.WWList table thead th a.orden::after { content: "\2195"; margin-left: .35rem; opacity: .7; }
+.WWList table thead th a.orden-asc::after { content: "\25B2"; margin-left: .35rem; opacity: 1; }
+.WWList table thead th a.orden-desc::after { content: "\25BC"; margin-left: .35rem; opacity: 1; }
+
+/* Acciones de la fila */
+.acc {
+    display: inline-block;
+    margin: .1rem .15rem;
+    padding: .2rem .6rem;
+    border-radius: .3rem;
+    border: 1px solid transparent;
+    font-size: .85rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.acc-ver { background-color: var(--encaex-hielo); border-color: var(--encaex-borde); color: var(--encaex-navy); }
+.acc-ver:hover { background-color: var(--encaex-navy); color: var(--encaex-blanco); }
+.acc-editar { background-color: var(--encaex-navy); color: var(--encaex-blanco); }
+.acc-editar:hover { background-color: var(--encaex-amarillo); color: var(--encaex-navy); }
+.acc-eliminar { background-color: var(--encaex-rojo); color: var(--encaex-blanco); }
+.acc-eliminar:hover { background-color: var(--encaex-navy); color: var(--encaex-blanco); }
+.acc-nuevo { background-color: var(--encaex-amarillo); border-color: var(--encaex-amarillo); color: var(--encaex-navy); }
+.acc-nuevo:hover { background-color: var(--encaex-navy); border-color: var(--encaex-navy); color: var(--encaex-blanco); }
+
+/* En la tabla el color de la pastilla debe ganar al color general de los enlaces. */
+.WWList table tbody td a.acc-ver { color: var(--encaex-navy); }
+.WWList table tbody td a.acc-ver:hover { color: var(--encaex-blanco); }
+.WWList table tbody td a.acc-editar { color: var(--encaex-blanco); }
+.WWList table tbody td a.acc-editar:hover { color: var(--encaex-navy); }
+.WWList table tbody td a.acc-eliminar { color: var(--encaex-blanco); }
+.WWList table tbody td a.acc-eliminar:hover { color: var(--encaex-blanco); }
+
+/* Estado de la fila */
+.estado {
+    display: inline-block;
+    padding: .15rem .6rem;
+    border-radius: 999px;
+    font-size: .8rem;
+    font-weight: 700;
+    background-color: var(--encaex-hielo);
+    border: 1px solid var(--encaex-borde);
+    color: var(--encaex-navy);
+}
+.estado-ACT { background-color: #e3f5ec; border-color: var(--encaex-verde); color: var(--encaex-verde); }
+.estado-INA { background-color: #fbe9e7; border-color: var(--encaex-rojo); color: var(--encaex-rojo); }
+
+/* ---------- Formularios ---------- */
+label { font-weight: 700; color: var(--encaex-navy); }
+
+input, textarea, select {
+    background-color: var(--encaex-blanco);
+    border: 1px solid var(--encaex-borde);
+    border-radius: .3rem;
+    padding: .55rem .6rem;
+    color: var(--encaex-navy);
+}
+input:focus, textarea:focus, select:focus {
+    outline: 2px solid var(--encaex-amarillo);
+    outline-offset: 1px;
+    border-color: var(--encaex-navy);
+}
+input:autofill, textarea:autofill, select:autofill { background-color: var(--encaex-blanco) !important; }
+
+.encaex-filtros {
+    background-color: var(--encaex-blanco);
+    border: 1px solid var(--encaex-borde);
+    border-radius: .5rem;
+    padding: .75rem 1rem;
+    margin-bottom: 1rem;
+    box-shadow: var(--encaex-sombra);
+}
+.encaex-filtros label { font-size: .9rem; }
+
+/* Formulario de los modulos */
+.encaex-form-titulo {
+    background-color: var(--encaex-navy);
+    border-radius: .6rem .6rem 0 0;
+    padding: 1rem 1.5rem;
+    max-width: 760px;
+    margin: 0 auto;
+}
+.encaex-form-titulo h2 { color: var(--encaex-blanco); margin: 0; font-size: 1.25rem; }
+.encaex-form-cuerpo {
+    background-color: var(--encaex-blanco);
+    border: 1px solid var(--encaex-borde);
+    border-top: 0;
+    border-radius: 0 0 .6rem .6rem;
+    padding: 1.5rem;
+    box-shadow: var(--encaex-sombra);
+    max-width: 760px;
+    margin: 0 auto;
+}
+input[readonly], select[disabled], textarea[readonly] {
+    background-color: var(--encaex-hielo);
+    color: var(--encaex-gris);
+}
+
+/* ---------- Paginacion ---------- */
+.pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    margin-top: 1rem;
+    padding: .75rem 1rem;
+    background-color: var(--encaex-hielo);
+    border-radius: .5rem;
+}
+.pagination label { margin-right: .35rem; font-size: .9rem; }
+.pagination select { padding: .3rem .5rem; }
+.pagination a.btn {
+    width: 2.1rem;
+    height: 2.1rem;
+    padding: 0;
+    border-radius: .3rem;
+    font-size: .9rem;
+    background-color: var(--encaex-blanco);
+    border-color: var(--encaex-borde);
+    color: var(--encaex-navy);
+}
+.pagination a.btn:hover { background-color: var(--encaex-amarillo); border-color: var(--encaex-amarillo); }
+.pagination a.active {
+    background-color: var(--encaex-navy);
+    border-color: var(--encaex-navy);
+    color: var(--encaex-blanco);
+}
+.pagination .pag-info { color: var(--encaex-gris); font-size: .9rem; }
+
+/* ---------- Portada ---------- */
+.encaex-portada {
+    background-color: var(--encaex-blanco);
+    border: 1px solid var(--encaex-borde);
+    border-radius: .6rem;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--encaex-sombra);
+}
+.encaex-portada h1 { margin: 0 0 .5rem; font-size: 2rem; }
+.encaex-portada-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    justify-content: flex-end;
+}
+
+/* ---------- Acceso (login y registro) ---------- */
+.encaex-auth .encaex-auth-cabecera {
+    background-color: var(--encaex-navy);
+    border-radius: .6rem .6rem 0 0;
+    padding: 1rem 1.25rem;
+}
+.encaex-auth .encaex-auth-cabecera h1 { color: var(--encaex-blanco); margin: 0; font-size: 1.3rem; }
+.encaex-auth .encaex-auth-cuerpo {
+    background-color: var(--encaex-blanco);
+    border: 1px solid var(--encaex-borde);
+    border-top: 0;
+    border-radius: 0 0 .6rem .6rem;
+    padding: 1.25rem 1.5rem 1.5rem;
+    box-shadow: var(--encaex-sombra);
+}
+
+/* ---------- Avisos ---------- */
+.encaex-aviso {
+    background-color: var(--encaex-hielo);
+    border-left: 4px solid var(--encaex-amarillo);
+    border-radius: .4rem;
+    padding: 1rem 1.25rem;
+}
+.encaex-aviso h1 { margin: 0; font-size: 1.3rem; }

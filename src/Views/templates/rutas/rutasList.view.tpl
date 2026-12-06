@@ -2,7 +2,7 @@
 <p class="muted">{{rutasCount}} rutas registradas.</p>
 <section class="grid">
   <div class="row">
-    <form class="col-12 col-m-8" action="index.php" method="get">
+    <form class="col-12 encaex-filtros" action="index.php" method="get">
       <div class="flex align-center">
         <div class="col-8 row">
           <input type="hidden" name="page" value="Rutas_RutasList">
@@ -28,41 +28,41 @@
       <tr>
         <th>
           {{ifnot OrderByRutacod}}
-          <a href="index.php?page=Rutas_RutasList&orderBy=rutacod&orderDescending=0">Código <i class="fas fa-sort"></i></a>
+          <a class="orden" href="index.php?page=Rutas_RutasList&orderBy=rutacod&orderDescending=0">Código</a>
           {{endifnot OrderByRutacod}}
           {{if OrderRutacodDesc}}
-          <a href="index.php?page=Rutas_RutasList&orderBy=clear&orderDescending=0">Código <i class="fas fa-sort-down"></i></a>
+          <a class="orden orden-desc" href="index.php?page=Rutas_RutasList&orderBy=clear&orderDescending=0">Código</a>
           {{endif OrderRutacodDesc}}
           {{if OrderRutacod}}
-          <a href="index.php?page=Rutas_RutasList&orderBy=rutacod&orderDescending=1">Código <i class="fas fa-sort-up"></i></a>
+          <a class="orden orden-asc" href="index.php?page=Rutas_RutasList&orderBy=rutacod&orderDescending=1">Código</a>
           {{endif OrderRutacod}}
         </th>
         <th>
           {{ifnot OrderByRutaorigen}}
-          <a href="index.php?page=Rutas_RutasList&orderBy=rutaorigen&orderDescending=0">Origen <i class="fas fa-sort"></i></a>
+          <a class="orden" href="index.php?page=Rutas_RutasList&orderBy=rutaorigen&orderDescending=0">Origen</a>
           {{endifnot OrderByRutaorigen}}
           {{if OrderRutaorigenDesc}}
-          <a href="index.php?page=Rutas_RutasList&orderBy=clear&orderDescending=0">Origen <i class="fas fa-sort-down"></i></a>
+          <a class="orden orden-desc" href="index.php?page=Rutas_RutasList&orderBy=clear&orderDescending=0">Origen</a>
           {{endif OrderRutaorigenDesc}}
           {{if OrderRutaorigen}}
-          <a href="index.php?page=Rutas_RutasList&orderBy=rutaorigen&orderDescending=1">Origen <i class="fas fa-sort-up"></i></a>
+          <a class="orden orden-asc" href="index.php?page=Rutas_RutasList&orderBy=rutaorigen&orderDescending=1">Origen</a>
           {{endif OrderRutaorigen}}
         </th>
         <th>
           {{ifnot OrderByRutadestino}}
-          <a href="index.php?page=Rutas_RutasList&orderBy=rutadestino&orderDescending=0">Destino <i class="fas fa-sort"></i></a>
+          <a class="orden" href="index.php?page=Rutas_RutasList&orderBy=rutadestino&orderDescending=0">Destino</a>
           {{endifnot OrderByRutadestino}}
           {{if OrderRutadestinoDesc}}
-          <a href="index.php?page=Rutas_RutasList&orderBy=clear&orderDescending=0">Destino <i class="fas fa-sort-down"></i></a>
+          <a class="orden orden-desc" href="index.php?page=Rutas_RutasList&orderBy=clear&orderDescending=0">Destino</a>
           {{endif OrderRutadestinoDesc}}
           {{if OrderRutadestino}}
-          <a href="index.php?page=Rutas_RutasList&orderBy=rutadestino&orderDescending=1">Destino <i class="fas fa-sort-up"></i></a>
+          <a class="orden orden-asc" href="index.php?page=Rutas_RutasList&orderBy=rutadestino&orderDescending=1">Destino</a>
           {{endif OrderRutadestino}}
         </th>
         <th>Estado</th>
         <th>
           {{if create}}
-          <a href="index.php?page=Rutas_RutasForm&mode=INS">Nuevo</a>
+          <a class="acc acc-nuevo" href="index.php?page=Rutas_RutasForm&mode=INS">Nuevo</a>
           {{endif create}}
         </th>
       </tr>
@@ -73,16 +73,16 @@
         <td>{{rutacod}}</td>
         <td><a class="link" href="index.php?page=Rutas_RutasForm&mode=DSP&rutacod={{rutacod}}">{{rutaorigen}}</a></td>
         <td>{{rutadestino}}</td>
-        <td class="center">{{rutaestDsc}}</td>
+        <td class="center"><span class="estado estado-{{rutaest}}">{{rutaestDsc}}</span></td>
         <td class="center">
           {{if ~read}}
-          <a href="index.php?page=Rutas_RutasForm&mode=DSP&rutacod={{rutacod}}">Ver</a>
+          <a class="acc acc-ver" href="index.php?page=Rutas_RutasForm&mode=DSP&rutacod={{rutacod}}">Ver</a>
           {{endif ~read}}
           {{if ~update}}
-          <a href="index.php?page=Rutas_RutasForm&mode=UPD&rutacod={{rutacod}}">Editar</a>
+          <a class="acc acc-editar" href="index.php?page=Rutas_RutasForm&mode=UPD&rutacod={{rutacod}}">Editar</a>
           {{endif ~update}}
           {{if ~delete}}
-          <a href="index.php?page=Rutas_RutasForm&mode=DEL&rutacod={{rutacod}}">Eliminar</a>
+          <a class="acc acc-eliminar" href="index.php?page=Rutas_RutasForm&mode=DEL&rutacod={{rutacod}}">Eliminar</a>
           {{endif ~delete}}
         </td>
       </tr>

@@ -1,10 +1,10 @@
 <section class="fullCenter">
-  <form class="grid" method="post" action="index.php?page=Sec_Register">
+  <form class="grid encaex-auth" method="post" action="index.php?page=Sec_Register">
     <input type="hidden" name="xsftoken" value="{{xsftoken}}" />
-    <section class="depth-1 row col-12 col-m-8 offset-m-2 col-xl-6 offset-xl-3">
+    <section class="encaex-auth-cabecera row col-12 col-m-8 offset-m-2 col-xl-6 offset-xl-3">
       <h1 class="col-12">Crea tu cuenta</h1>
     </section>
-    <section class="depth-1 py-5 row col-12 col-m-8 offset-m-2 col-xl-6 offset-xl-3">
+    <section class="encaex-auth-cuerpo py-5 row col-12 col-m-8 offset-m-2 col-xl-6 offset-xl-3">
       <div class="row">
         <label class="col-12 col-m-4 flex align-center" for="txtName">Nombre Completo</label>
         <div class="col-12 col-m-8">

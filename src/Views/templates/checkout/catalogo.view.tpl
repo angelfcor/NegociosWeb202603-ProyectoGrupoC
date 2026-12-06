@@ -7,7 +7,7 @@
     <div class="col-12 col-m-4 right">
       <a href="index.php?page=Checkout_Cart">
         <button type="button" class="primary">
-          <i class="fas fa-shopping-cart"></i>&nbsp;Carretilla ({{cartLibras}} lb &middot; ${{cartTotal}} USD)
+          <svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.5 11h11L21 7H6"/></svg>&nbsp;Carretilla ({{cartLibras}} lb &middot; ${{cartTotal}} USD)
         </button>
       </a>
     </div>

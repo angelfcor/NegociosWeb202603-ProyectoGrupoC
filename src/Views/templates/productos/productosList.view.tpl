@@ -2,7 +2,7 @@
 <p class="muted">{{productosCount}} salidas registradas.</p>
 <section class="grid">
   <div class="row">
-    <form class="col-12 col-m-8" action="index.php" method="get">
+    <form class="col-12 encaex-filtros" action="index.php" method="get">
       <div class="flex align-center">
         <div class="col-8 row">
           <input type="hidden" name="page" value="Productos_ProductosList">
@@ -28,57 +28,57 @@
       <tr>
         <th>
           {{ifnot OrderByProductId}}
-          <a href="index.php?page=Productos_ProductosList&orderBy=productId&orderDescending=0">Codigo <i class="fas fa-sort"></i></a>
+          <a class="orden" href="index.php?page=Productos_ProductosList&orderBy=productId&orderDescending=0">Codigo</a>
           {{endifnot OrderByProductId}}
           {{if OrderProductIdDesc}}
-          <a href="index.php?page=Productos_ProductosList&orderBy=clear&orderDescending=0">Codigo <i class="fas fa-sort-down"></i></a>
+          <a class="orden orden-desc" href="index.php?page=Productos_ProductosList&orderBy=clear&orderDescending=0">Codigo</a>
           {{endif OrderProductIdDesc}}
           {{if OrderProductId}}
-          <a href="index.php?page=Productos_ProductosList&orderBy=productId&orderDescending=1">Codigo <i class="fas fa-sort-up"></i></a>
+          <a class="orden orden-asc" href="index.php?page=Productos_ProductosList&orderBy=productId&orderDescending=1">Codigo</a>
           {{endif OrderProductId}}
         </th>
         <th>
           {{ifnot OrderByProductName}}
-          <a href="index.php?page=Productos_ProductosList&orderBy=productName&orderDescending=0">Salida <i class="fas fa-sort"></i></a>
+          <a class="orden" href="index.php?page=Productos_ProductosList&orderBy=productName&orderDescending=0">Salida</a>
           {{endifnot OrderByProductName}}
           {{if OrderProductNameDesc}}
-          <a href="index.php?page=Productos_ProductosList&orderBy=clear&orderDescending=0">Salida <i class="fas fa-sort-down"></i></a>
+          <a class="orden orden-desc" href="index.php?page=Productos_ProductosList&orderBy=clear&orderDescending=0">Salida</a>
           {{endif OrderProductNameDesc}}
           {{if OrderProductName}}
-          <a href="index.php?page=Productos_ProductosList&orderBy=productName&orderDescending=1">Salida <i class="fas fa-sort-up"></i></a>
+          <a class="orden orden-asc" href="index.php?page=Productos_ProductosList&orderBy=productName&orderDescending=1">Salida</a>
           {{endif OrderProductName}}
         </th>
         <th>
           {{ifnot OrderByProductSalida}}
-          <a href="index.php?page=Productos_ProductosList&orderBy=productSalida&orderDescending=0">Fecha <i class="fas fa-sort"></i></a>
+          <a class="orden" href="index.php?page=Productos_ProductosList&orderBy=productSalida&orderDescending=0">Fecha</a>
           {{endifnot OrderByProductSalida}}
           {{if OrderProductSalidaDesc}}
-          <a href="index.php?page=Productos_ProductosList&orderBy=clear&orderDescending=0">Fecha <i class="fas fa-sort-down"></i></a>
+          <a class="orden orden-desc" href="index.php?page=Productos_ProductosList&orderBy=clear&orderDescending=0">Fecha</a>
           {{endif OrderProductSalidaDesc}}
           {{if OrderProductSalida}}
-          <a href="index.php?page=Productos_ProductosList&orderBy=productSalida&orderDescending=1">Fecha <i class="fas fa-sort-up"></i></a>
+          <a class="orden orden-asc" href="index.php?page=Productos_ProductosList&orderBy=productSalida&orderDescending=1">Fecha</a>
           {{endif OrderProductSalida}}
         </th>
         <th>
           {{ifnot OrderByProductPrice}}
-          <a href="index.php?page=Productos_ProductosList&orderBy=productPrice&orderDescending=0">Precio <i class="fas fa-sort"></i></a>
+          <a class="orden" href="index.php?page=Productos_ProductosList&orderBy=productPrice&orderDescending=0">Precio</a>
           {{endifnot OrderByProductPrice}}
           {{if OrderProductPriceDesc}}
-          <a href="index.php?page=Productos_ProductosList&orderBy=clear&orderDescending=0">Precio <i class="fas fa-sort-down"></i></a>
+          <a class="orden orden-desc" href="index.php?page=Productos_ProductosList&orderBy=clear&orderDescending=0">Precio</a>
           {{endif OrderProductPriceDesc}}
           {{if OrderProductPrice}}
-          <a href="index.php?page=Productos_ProductosList&orderBy=productPrice&orderDescending=1">Precio <i class="fas fa-sort-up"></i></a>
+          <a class="orden orden-asc" href="index.php?page=Productos_ProductosList&orderBy=productPrice&orderDescending=1">Precio</a>
           {{endif OrderProductPrice}}
         </th>
         <th>
           {{ifnot OrderByProductCapacidad}}
-          <a href="index.php?page=Productos_ProductosList&orderBy=productCapacidad&orderDescending=0">Capacidad <i class="fas fa-sort"></i></a>
+          <a class="orden" href="index.php?page=Productos_ProductosList&orderBy=productCapacidad&orderDescending=0">Capacidad</a>
           {{endifnot OrderByProductCapacidad}}
           {{if OrderProductCapacidadDesc}}
-          <a href="index.php?page=Productos_ProductosList&orderBy=clear&orderDescending=0">Capacidad <i class="fas fa-sort-down"></i></a>
+          <a class="orden orden-desc" href="index.php?page=Productos_ProductosList&orderBy=clear&orderDescending=0">Capacidad</a>
           {{endif OrderProductCapacidadDesc}}
           {{if OrderProductCapacidad}}
-          <a href="index.php?page=Productos_ProductosList&orderBy=productCapacidad&orderDescending=1">Capacidad <i class="fas fa-sort-up"></i></a>
+          <a class="orden orden-asc" href="index.php?page=Productos_ProductosList&orderBy=productCapacidad&orderDescending=1">Capacidad</a>
           {{endif OrderProductCapacidad}}
         </th>
         <th>Ruta</th>
@@ -86,7 +86,7 @@
         <th>Estado</th>
         <th>
           {{if create}}
-          <a href="index.php?page=Productos_ProductosForm&mode=INS">Nuevo</a>
+          <a class="acc acc-nuevo" href="index.php?page=Productos_ProductosForm&mode=INS">Nuevo</a>
           {{endif create}}
         </th>
       </tr>
@@ -101,16 +101,16 @@
         <td>{{productCapacidad}}</td>
         <td>{{rutaorigen}} &rarr; {{rutadestino}}</td>
         <td>{{srvnom}}</td>
-        <td class="center">{{productStatusDsc}}</td>
+        <td class="center"><span class="estado estado-{{productStatus}}">{{productStatusDsc}}</span></td>
         <td class="center">
           {{if ~read}}
-          <a href="index.php?page=Productos_ProductosForm&mode=DSP&productId={{productId}}">Ver</a>
+          <a class="acc acc-ver" href="index.php?page=Productos_ProductosForm&mode=DSP&productId={{productId}}">Ver</a>
           {{endif ~read}}
           {{if ~update}}
-          <a href="index.php?page=Productos_ProductosForm&mode=UPD&productId={{productId}}">Editar</a>
+          <a class="acc acc-editar" href="index.php?page=Productos_ProductosForm&mode=UPD&productId={{productId}}">Editar</a>
           {{endif ~update}}
           {{if ~delete}}
-          <a href="index.php?page=Productos_ProductosForm&mode=DEL&productId={{productId}}">Eliminar</a>
+          <a class="acc acc-eliminar" href="index.php?page=Productos_ProductosForm&mode=DEL&productId={{productId}}">Eliminar</a>
           {{endif ~delete}}
         </td>
       </tr>

@@ -11,7 +11,7 @@
 
 {{if hasOrden}}
 <section class="depth-1 py-4 px-4 my-3">
-  <h1><i class="fas fa-check-circle"></i>&nbsp;Pago Confirmado con PayPal</h1>
+  <h1><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg>&nbsp;Pago Confirmado con PayPal</h1>
   <p>Tu reserva de cupo ha sido registrada exitosamente.</p>
   <div class="grid my-3">
     <div class="col-12 col-m-6">

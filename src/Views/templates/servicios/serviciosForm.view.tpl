@@ -1,8 +1,8 @@
-<section class="depth-1 py-4 px-4">
+<section class="encaex-form-titulo">
     <h2>{{modeDsc}}</h2>
 </section>
-<section class="depth-2 grid">
-    <form class="col-12 col-m-8 offset-m-2 col-l-6 offset-l-3"
+<section class="encaex-form-cuerpo grid">
+    <form class="col-12"
         action="{{action}}" method="post">
         <input type="hidden" name="srvcod" value="{{srvcod}}" />
         <input type="hidden" name="xsftoken" value="{{xsftoken}}" />

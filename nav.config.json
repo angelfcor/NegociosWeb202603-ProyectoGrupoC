@@ -3,44 +3,44 @@
     {
       "id": "Menu_SignIn",
       "nav_url": "index.php?page=Sec_Login",
-      "nav_label": "<i class=\"fas fa-sign-in-alt\"></i>&nbsp;Iniciar Sesión"
+      "nav_label": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4\"/><path d=\"m10 17 5-5-5-5\"/><path d=\"M15 12H3\"/></svg>&nbsp;Iniciar Sesión"
     },
     {
       "id": "Menu_SignUp",
       "nav_url": "index.php?page=Sec_Register",
-      "nav_label": "<i class=\"fas fa-user-plus\"></i>&nbsp;Crear Cuenta"
+      "nav_label": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"8.5\" cy=\"7\" r=\"4\"/><path d=\"M19 8v6M22 11h-6\"/></svg>&nbsp;Crear Cuenta"
     }
   ],
   "private": [
     {
       "id": "Menu_Catalogo",
       "nav_url": "index.php?page=Checkout_Catalogo",
-      "nav_label": "<i class=\"fas fa-ship\"></i>&nbsp;Salidas Disponibles"
+      "nav_label": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 2 3 7v10l9 5 9-5V7z\"/><path d=\"m3 7 9 5 9-5\"/><path d=\"M12 22V12\"/></svg>&nbsp;Salidas Disponibles"
     },
     {
       "id": "Menu_Cart",
       "nav_url": "index.php?page=Checkout_Cart",
-      "nav_label": "<i class=\"fas fa-shopping-cart\"></i>&nbsp;Mi Carretilla"
+      "nav_label": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"20\" r=\"1.4\"/><circle cx=\"18\" cy=\"20\" r=\"1.4\"/><path d=\"M2 3h3l2.5 11h11L21 7H6\"/></svg>&nbsp;Mi Carretilla"
     },
     {
       "id": "Menu_Ordenes",
       "nav_url": "index.php?page=Checkout_Ordenes",
-      "nav_label": "<i class=\"fas fa-receipt\"></i>&nbsp;Mis Órdenes"
+      "nav_label": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 2h12v20l-2-1.4L14 22l-2-1.4L10 22l-2-1.4L6 22z\"/><path d=\"M9 7h6M9 11h6M9 15h4\"/></svg>&nbsp;Mis Ordenes"
     },
     {
       "id": "Menu_Rutas",
       "nav_url": "index.php?page=Rutas_RutasList",
-      "nav_label": "<i class=\"fas fa-route\"></i>&nbsp;Rutas"
+      "nav_label": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"6\" cy=\"19\" r=\"2.5\"/><circle cx=\"18\" cy=\"5\" r=\"2.5\"/><path d=\"M8.5 19H15a4 4 0 0 0 0-8H9a4 4 0 0 1 0-8h6.5\"/></svg>&nbsp;Rutas"
     },
     {
       "id": "Menu_Servicios",
       "nav_url": "index.php?page=Servicios_ServiciosList",
-      "nav_label": "<i class=\"fas fa-cubes\"></i>&nbsp;Servicios"
+      "nav_label": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><path d=\"M17.5 14v7M14 17.5h7\"/></svg>&nbsp;Servicios"
     },
     {
       "id": "Menu_Productos",
       "nav_url": "index.php?page=Productos_ProductosList",
-      "nav_label": "<i class=\"fas fa-box\"></i>&nbsp;Salidas"
+      "nav_label": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 2 3 7v10l9 5 9-5V7z\"/><path d=\"m3 7 9 5 9-5\"/><path d=\"M12 22V12\"/></svg>&nbsp;Salidas"
     }
   ]
 }

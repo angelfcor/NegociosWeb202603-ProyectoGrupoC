@@ -2,7 +2,7 @@
 <p class="muted">{{serviciosCount}} servicios registrados.</p>
 <section class="grid">
   <div class="row">
-    <form class="col-12 col-m-8" action="index.php" method="get">
+    <form class="col-12 encaex-filtros" action="index.php" method="get">
       <div class="flex align-center">
         <div class="col-8 row">
           <input type="hidden" name="page" value="Servicios_ServiciosList">
@@ -28,41 +28,41 @@
       <tr>
         <th>
           {{ifnot OrderBySrvcod}}
-          <a href="index.php?page=Servicios_ServiciosList&orderBy=srvcod&orderDescending=0">Codigo <i class="fas fa-sort"></i></a>
+          <a class="orden" href="index.php?page=Servicios_ServiciosList&orderBy=srvcod&orderDescending=0">Codigo</a>
           {{endifnot OrderBySrvcod}}
           {{if OrderSrvcodDesc}}
-          <a href="index.php?page=Servicios_ServiciosList&orderBy=clear&orderDescending=0">Codigo <i class="fas fa-sort-down"></i></a>
+          <a class="orden orden-desc" href="index.php?page=Servicios_ServiciosList&orderBy=clear&orderDescending=0">Codigo</a>
           {{endif OrderSrvcodDesc}}
           {{if OrderSrvcod}}
-          <a href="index.php?page=Servicios_ServiciosList&orderBy=srvcod&orderDescending=1">Codigo <i class="fas fa-sort-up"></i></a>
+          <a class="orden orden-asc" href="index.php?page=Servicios_ServiciosList&orderBy=srvcod&orderDescending=1">Codigo</a>
           {{endif OrderSrvcod}}
         </th>
         <th>
           {{ifnot OrderBySrvnom}}
-          <a href="index.php?page=Servicios_ServiciosList&orderBy=srvnom&orderDescending=0">Nombre <i class="fas fa-sort"></i></a>
+          <a class="orden" href="index.php?page=Servicios_ServiciosList&orderBy=srvnom&orderDescending=0">Nombre</a>
           {{endifnot OrderBySrvnom}}
           {{if OrderSrvnomDesc}}
-          <a href="index.php?page=Servicios_ServiciosList&orderBy=clear&orderDescending=0">Nombre <i class="fas fa-sort-down"></i></a>
+          <a class="orden orden-desc" href="index.php?page=Servicios_ServiciosList&orderBy=clear&orderDescending=0">Nombre</a>
           {{endif OrderSrvnomDesc}}
           {{if OrderSrvnom}}
-          <a href="index.php?page=Servicios_ServiciosList&orderBy=srvnom&orderDescending=1">Nombre <i class="fas fa-sort-up"></i></a>
+          <a class="orden orden-asc" href="index.php?page=Servicios_ServiciosList&orderBy=srvnom&orderDescending=1">Nombre</a>
           {{endif OrderSrvnom}}
         </th>
         <th>
           {{ifnot OrderBySrvdsc}}
-          <a href="index.php?page=Servicios_ServiciosList&orderBy=srvdsc&orderDescending=0">Descripcion <i class="fas fa-sort"></i></a>
+          <a class="orden" href="index.php?page=Servicios_ServiciosList&orderBy=srvdsc&orderDescending=0">Descripcion</a>
           {{endifnot OrderBySrvdsc}}
           {{if OrderSrvdscDesc}}
-          <a href="index.php?page=Servicios_ServiciosList&orderBy=clear&orderDescending=0">Descripcion <i class="fas fa-sort-down"></i></a>
+          <a class="orden orden-desc" href="index.php?page=Servicios_ServiciosList&orderBy=clear&orderDescending=0">Descripcion</a>
           {{endif OrderSrvdscDesc}}
           {{if OrderSrvdsc}}
-          <a href="index.php?page=Servicios_ServiciosList&orderBy=srvdsc&orderDescending=1">Descripcion <i class="fas fa-sort-up"></i></a>
+          <a class="orden orden-asc" href="index.php?page=Servicios_ServiciosList&orderBy=srvdsc&orderDescending=1">Descripcion</a>
           {{endif OrderSrvdsc}}
         </th>
         <th>Estado</th>
         <th>
           {{if create}}
-          <a href="index.php?page=Servicios_ServiciosForm&mode=INS">Nuevo</a>
+          <a class="acc acc-nuevo" href="index.php?page=Servicios_ServiciosForm&mode=INS">Nuevo</a>
           {{endif create}}
         </th>
       </tr>
@@ -73,16 +73,16 @@
         <td>{{srvcod}}</td>
         <td><a class="link" href="index.php?page=Servicios_ServiciosForm&mode=DSP&srvcod={{srvcod}}">{{srvnom}}</a></td>
         <td>{{srvdsc}}</td>
-        <td class="center">{{srvestDsc}}</td>
+        <td class="center"><span class="estado estado-{{srvest}}">{{srvestDsc}}</span></td>
         <td class="center">
           {{if ~read}}
-          <a href="index.php?page=Servicios_ServiciosForm&mode=DSP&srvcod={{srvcod}}">Ver</a>
+          <a class="acc acc-ver" href="index.php?page=Servicios_ServiciosForm&mode=DSP&srvcod={{srvcod}}">Ver</a>
           {{endif ~read}}
           {{if ~update}}
-          <a href="index.php?page=Servicios_ServiciosForm&mode=UPD&srvcod={{srvcod}}">Editar</a>
+          <a class="acc acc-editar" href="index.php?page=Servicios_ServiciosForm&mode=UPD&srvcod={{srvcod}}">Editar</a>
           {{endif ~update}}
           {{if ~delete}}
-          <a href="index.php?page=Servicios_ServiciosForm&mode=DEL&srvcod={{srvcod}}">Eliminar</a>
+          <a class="acc acc-eliminar" href="index.php?page=Servicios_ServiciosForm&mode=DEL&srvcod={{srvcod}}">Eliminar</a>
           {{endif ~delete}}
         </td>
       </tr>
