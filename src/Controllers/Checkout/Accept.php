@@ -6,6 +6,7 @@ use Controllers\PrivateNoLoggedException;
 use Controllers\PublicController;
 use Dao\Cart\Cart as DaoCart;
 use Dao\Checkout\Ordenes as DaoOrdenes;
+use Utilities\CheckoutAccess;
 use Utilities\Context;
 use Utilities\Html;
 use Utilities\PayPal\PayPalRestApi;
@@ -18,6 +19,10 @@ class Accept extends PublicController
     {
         if (!Security::isLogged()) {
             throw new PrivateNoLoggedException();
+        }
+
+        if (CheckoutAccess::bloquearSiEsAdministrador()) {
+            return;
         }
 
         $userId = (int) Security::getUserId();

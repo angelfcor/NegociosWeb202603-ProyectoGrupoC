@@ -6,6 +6,7 @@ use Controllers\PublicController;
 use Dao\Cart\Cart as DaoCart;
 use Dao\Productos\Productos as DaoProductos;
 use Utilities\Cart\CartFns;
+use Utilities\CheckoutAccess;
 use Utilities\Html;
 use Utilities\Security;
 use Views\Renderer;
@@ -22,9 +23,12 @@ class Catalogo extends PublicController
     {
         $isLogged = Security::isLogged();
         $ownerId = $isLogged ? (int) Security::getUserId() : CartFns::getAnonCartId(true);
+        $puedeReservar = CheckoutAccess::puedeReservar();
 
         if ($this->isPostBack()) {
-            if (!Security::verifyCsrf($_POST["xsftoken"] ?? "")) {
+            if (!$puedeReservar) {
+                $this->error = "El administrador no puede reservar cupos; esa accion es del rol cliente.";
+            } elseif (!Security::verifyCsrf($_POST["xsftoken"] ?? "")) {
                 $this->error = "Token de seguridad invalido. Intenta de nuevo.";
             } else {
                 $productId = intval($_POST["productId"] ?? 0);
@@ -91,6 +95,7 @@ class Catalogo extends PublicController
             "salidas" => $salidas,
             "hasSalidas" => count($salidas) > 0,
             "salidasCount" => count($salidas),
+            "puedeReservar" => $puedeReservar,
             "cartCount" => $cartSummary["totalItems"],
             "cartLibras" => $cartSummary["totalLibras"],
             "cartTotal" => $cartSummary["totalAmount"],

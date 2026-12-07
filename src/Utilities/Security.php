@@ -178,4 +178,19 @@ class Security
 
         return DaoSecurity::isUsuarioInRol($userId, $rol);
     }
+
+    /**
+     * Indica si el usuario en sesion es administrador.
+     *
+     * El administrador gestiona el sistema (CRUD de rutas, servicios y salidas);
+     * la reserva de cupos con carretilla y pago es del rol cliente.
+     */
+    public static function isAdmin(): bool
+    {
+        if (!self::isLogged()) {
+            return false;
+        }
+
+        return self::isInRol(self::getUserId(), "administrador");
+    }
 }

@@ -32,7 +32,8 @@ CREATE TABLE IF NOT EXISTS `ordenes_detalle` (
     CONSTRAINT `ordendet_prod_key` FOREIGN KEY (`productId`) REFERENCES `products` (`productId`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
--- Permisos de menu y checkout para cliente y administrador
+-- Permisos de menu y checkout del ROL CLIENTE.
+-- El administrador no reserva cupos: el area de carretilla, pago y ordenes es del cliente.
 INSERT IGNORE INTO `funciones` (`fncod`, `fndsc`, `fnest`, `fntyp`) VALUES
     ('Menu_Catalogo', 'Menu: Salidas Disponibles', 'ACT', 'MNU'),
     ('Menu_Cart', 'Menu: Mi Carretilla', 'ACT', 'MNU'),
@@ -43,8 +44,4 @@ INSERT IGNORE INTO `funciones_roles` (`rolescod`, `fncod`, `fnrolest`, `fnexp`) 
     ('cliente', 'Menu_Catalogo', 'ACT', NULL),
     ('cliente', 'Menu_Cart', 'ACT', NULL),
     ('cliente', 'Menu_Ordenes', 'ACT', NULL),
-    ('cliente', 'Controllers\\Checkout\\Ordenes', 'ACT', NULL),
-    ('administrador', 'Menu_Catalogo', 'ACT', NULL),
-    ('administrador', 'Menu_Cart', 'ACT', NULL),
-    ('administrador', 'Menu_Ordenes', 'ACT', NULL),
-    ('administrador', 'Controllers\\Checkout\\Ordenes', 'ACT', NULL);
+    ('cliente', 'Controllers\\Checkout\\Ordenes', 'ACT', NULL);

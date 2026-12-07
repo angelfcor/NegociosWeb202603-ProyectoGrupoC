@@ -4,6 +4,7 @@ namespace Controllers;
 
 use Dao\Cart\Cart as DaoCart;
 use Utilities\Cart\CartFns;
+use Utilities\CheckoutAccess;
 use Utilities\Html;
 use Utilities\Security;
 
@@ -43,6 +44,7 @@ class Index extends PublicController
         $viewData = [
             "destacadas" => $destacadas,
             "hasDestacadas" => count($destacadas) > 0,
+            "puedeReservar" => CheckoutAccess::puedeReservar(),
             "cartCount" => $cartSummary["totalItems"],
             "cartLibras" => $cartSummary["totalLibras"],
             "cartTotal" => $cartSummary["totalAmount"],

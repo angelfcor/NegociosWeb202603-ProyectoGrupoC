@@ -50,7 +50,7 @@
             <input type="hidden" name="xsftoken" value="{{~xsftoken}}" />
             <input type="hidden" name="action" value="update" />
             <input type="hidden" name="productId" value="{{productId}}" />
-            <input type="number" name="cantidad" min="1" max="{{maxStock}}" value="{{crrctd}}" style="width:80px;" />
+            <input class="encaex-cantidad" type="number" name="cantidad" min="1" max="{{maxStock}}" value="{{crrctd}}" />
             <button type="submit" class="mx-2">Actualizar</button>
           </form>
         </td>

@@ -268,7 +268,10 @@ INSERT INTO `funciones_roles` (`rolescod`, `fncod`, `fnrolest`, `fnexp`) VALUES
     ('administrador', 'Menu_Productos', 'ACT', NULL);
 
 -- ---------------------------------------------------------------------------
--- Permisos de Catalogo, Carretilla y Ordenes (Cliente y Administrador)
+-- Permisos del area de reservas (ROL CLIENTE).
+-- El administrador no tiene carretilla ni ordenes: su rol es gestionar rutas,
+-- servicios y salidas (los CRUD). El catalogo le queda disponible en modo
+-- consulta: puede abrirlo por URL, pero sin agregar libras ni pagar.
 -- ---------------------------------------------------------------------------
 INSERT INTO `funciones` (`fncod`, `fndsc`, `fnest`, `fntyp`) VALUES
     ('Menu_Catalogo', 'Menu: Salidas Disponibles', 'ACT', 'MNU'),
@@ -280,11 +283,7 @@ INSERT INTO `funciones_roles` (`rolescod`, `fncod`, `fnrolest`, `fnexp`) VALUES
     ('cliente', 'Menu_Catalogo', 'ACT', NULL),
     ('cliente', 'Menu_Cart', 'ACT', NULL),
     ('cliente', 'Menu_Ordenes', 'ACT', NULL),
-    ('cliente', 'Controllers\\Checkout\\Ordenes', 'ACT', NULL),
-    ('administrador', 'Menu_Catalogo', 'ACT', NULL),
-    ('administrador', 'Menu_Cart', 'ACT', NULL),
-    ('administrador', 'Menu_Ordenes', 'ACT', NULL),
-    ('administrador', 'Controllers\\Checkout\\Ordenes', 'ACT', NULL);
+    ('cliente', 'Controllers\\Checkout\\Ordenes', 'ACT', NULL);
 
 -- Usuarios de prueba. Las contrasenas dependen de PWD_HASH=ChangeThisSecretAsap en parameters.env.
 --   admin@encaex.test    /  Admin#2026x
@@ -368,7 +367,8 @@ CREATE TABLE IF NOT EXISTS `ordenes_detalle` (
     CONSTRAINT `ordendet_prod_key` FOREIGN KEY (`productId`) REFERENCES `products` (`productId`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
--- Permisos de menu y checkout para cliente y administrador
+-- Permisos de menu y checkout del ROL CLIENTE.
+-- El administrador no reserva cupos: el area de carretilla, pago y ordenes es del cliente.
 INSERT IGNORE INTO `funciones` (`fncod`, `fndsc`, `fnest`, `fntyp`) VALUES
     ('Menu_Catalogo', 'Menu: Salidas Disponibles', 'ACT', 'MNU'),
     ('Menu_Cart', 'Menu: Mi Carretilla', 'ACT', 'MNU'),
@@ -379,8 +379,4 @@ INSERT IGNORE INTO `funciones_roles` (`rolescod`, `fncod`, `fnrolest`, `fnexp`) 
     ('cliente', 'Menu_Catalogo', 'ACT', NULL),
     ('cliente', 'Menu_Cart', 'ACT', NULL),
     ('cliente', 'Menu_Ordenes', 'ACT', NULL),
-    ('cliente', 'Controllers\\Checkout\\Ordenes', 'ACT', NULL),
-    ('administrador', 'Menu_Catalogo', 'ACT', NULL),
-    ('administrador', 'Menu_Cart', 'ACT', NULL),
-    ('administrador', 'Menu_Ordenes', 'ACT', NULL),
-    ('administrador', 'Controllers\\Checkout\\Ordenes', 'ACT', NULL);
+    ('cliente', 'Controllers\\Checkout\\Ordenes', 'ACT', NULL);

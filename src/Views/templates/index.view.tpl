@@ -6,7 +6,9 @@
     </div>
     <div class="col-12 col-m-4 encaex-portada-acciones">
       <a class="btn" href="index.php?page=Checkout_Catalogo">Ver todas las salidas</a>
+      {{if puedeReservar}}
       <a class="btn" href="index.php?page=Checkout_Cart">Carretilla ({{cartCount}})</a>
+      {{endif puedeReservar}}
     </div>
   </div>
 </section>
@@ -38,7 +40,12 @@
           <td class="center">{{availableStock}} / {{productCapacidad}} lb</td>
           <td class="center">
             {{if tieneCupo}}
+            {{if &puedeReservar}}
             <a class="link" href="index.php?page=Checkout_Catalogo">Reservar cupo</a>
+            {{endif &puedeReservar}}
+            {{ifnot &puedeReservar}}
+            <a class="link" href="index.php?page=Checkout_Catalogo">Ver en catálogo</a>
+            {{endifnot &puedeReservar}}
             {{endif tieneCupo}}
             {{ifnot tieneCupo}}
             <span class="error">Agotado</span>
@@ -50,7 +57,12 @@
     </table>
   </div>
   <div class="row my-3 flex-end">
+    {{if puedeReservar}}
     <a class="link" href="index.php?page=Checkout_Catalogo">Ir al catálogo completo y agregar libras &rarr;</a>
+    {{endif puedeReservar}}
+    {{ifnot puedeReservar}}
+    <a class="link" href="index.php?page=Checkout_Catalogo">Ir al catálogo completo &rarr;</a>
+    {{endifnot puedeReservar}}
   </div>
   {{endif hasDestacadas}}
   {{ifnot hasDestacadas}}

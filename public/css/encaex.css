@@ -237,6 +237,9 @@ input:autofill, textarea:autofill, select:autofill { background-color: var(--enc
 }
 .encaex-filtros label { font-size: .9rem; }
 
+/* Cantidad de libras a reservar (carretilla y catalogo) */
+.encaex-cantidad { width: 80px; }
+
 /* Formulario de los modulos */
 .encaex-form-titulo {
     background-color: var(--encaex-azul);

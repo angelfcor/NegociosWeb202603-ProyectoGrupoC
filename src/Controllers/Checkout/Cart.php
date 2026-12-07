@@ -5,6 +5,7 @@ namespace Controllers\Checkout;
 use Controllers\PublicController;
 use Dao\Cart\Cart as DaoCart;
 use Utilities\Cart\CartFns;
+use Utilities\CheckoutAccess;
 use Utilities\Html;
 use Utilities\Security;
 use Views\Renderer;
@@ -16,6 +17,10 @@ class Cart extends PublicController
 
     public function run(): void
     {
+        if (CheckoutAccess::bloquearSiEsAdministrador()) {
+            return;
+        }
+
         $isLogged = Security::isLogged();
         $ownerId = $isLogged ? (int) Security::getUserId() : CartFns::getAnonCartId(true);
 

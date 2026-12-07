@@ -5,6 +5,7 @@ namespace Controllers\Checkout;
 use Controllers\PrivateNoLoggedException;
 use Controllers\PublicController;
 use Dao\Cart\Cart as DaoCart;
+use Utilities\CheckoutAccess;
 use Utilities\Context;
 use Utilities\Html;
 use Utilities\PayPal\PayPalRestApi;
@@ -21,6 +22,10 @@ class Checkout extends PublicController
     {
         if (!Security::isLogged()) {
             throw new PrivateNoLoggedException();
+        }
+
+        if (CheckoutAccess::bloquearSiEsAdministrador()) {
+            return;
         }
 
         $user = Security::getUser();

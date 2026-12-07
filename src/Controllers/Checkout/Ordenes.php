@@ -5,6 +5,7 @@ namespace Controllers\Checkout;
 use Controllers\PrivateNoLoggedException;
 use Controllers\PublicController;
 use Dao\Checkout\Ordenes as DaoOrdenes;
+use Utilities\CheckoutAccess;
 use Utilities\Html;
 use Utilities\Security;
 use Views\Renderer;
@@ -15,6 +16,10 @@ class Ordenes extends PublicController
     {
         if (!Security::isLogged()) {
             throw new PrivateNoLoggedException();
+        }
+
+        if (CheckoutAccess::bloquearSiEsAdministrador()) {
+            return;
         }
 
         $userId = (int) Security::getUserId();
