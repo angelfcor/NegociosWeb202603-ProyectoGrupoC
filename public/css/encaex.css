@@ -2,23 +2,28 @@
    REGLA: los colores se declaran UNA sola vez aqui; el resto usa var(--encaex-...). */
 
 :root {
-    --encaex-navy: #102949;
-    --encaex-navy-oscuro: #0a1c31;
-    --encaex-amarillo: #ffd43b;
-    --encaex-amarillo-oscuro: #f0be00;
-    --encaex-hielo: #eef2f8;
-    --encaex-gris: #64748b;
-    --encaex-borde: #d7dee8;
-    --encaex-blanco: #ffffff;
-    --encaex-rojo: #b3261e;
+    /* Paleta ENCAEX */
+    --encaex-azul: #0f2a4d;   /* barra superior, titulos, menu, texto principal */
+    --encaex-ambar: #e08e00;  /* botones de accion */
+    --encaex-vino: #780606;   /* errores y acciones destructivas */
+    --encaex-hielo: #e3e9f2;  /* fondos de secciones y tarjetas */
+    --encaex-gris: #8c93a3;   /* bordes */
+    --encaex-blanco: #ffffff; /* fondo base */
+
+    /* Derivados de la paleta */
+    --encaex-ambar-oscuro: #b87700;
+    --encaex-ambar-claro: #fdf1dc;
     --encaex-verde: #1e7d4f;
-    --encaex-sombra: 0 6px 18px rgba(16, 41, 73, .12);
+    --encaex-verde-claro: #e3f5ec;
+    --encaex-vino-claro: #fbe9e7;
+    --encaex-borde: #c9d1de;
+    --encaex-sombra: 0 6px 18px rgba(15, 42, 77, .12);
 }
 
 /* ---------- Base ---------- */
 body {
     background-color: var(--encaex-blanco);
-    color: var(--encaex-navy);
+    color: var(--encaex-azul);
     font-family: 'Roboto', 'Segoe UI', Arial, sans-serif;
 }
 
@@ -28,35 +33,35 @@ main {
     padding: 1.5rem 1rem 3rem;
 }
 
-h1, h2, h3, h4 { color: var(--encaex-navy); }
+h1, h2, h3, h4 { color: var(--encaex-azul); }
 h1 { font-size: 1.7rem; }
 h2 { font-size: 1.3rem; }
 
-a, a:visited { color: var(--encaex-navy); }
+a, a:visited { color: var(--encaex-azul); }
 
 a.link {
-    color: var(--encaex-navy);
+    color: var(--encaex-azul);
     font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 3px;
 }
-a.link:hover { color: var(--encaex-amarillo-oscuro); }
+a.link:hover { color: var(--encaex-ambar-oscuro); }
 a.link::after { content: none; }
 
-.muted { color: var(--encaex-gris); font-size: .95rem; }
-.error { color: var(--encaex-rojo); font-weight: 600; }
+.muted { color: var(--encaex-azul); opacity: .7; font-size: .95rem; }
+.error { color: var(--encaex-vino); font-weight: 600; }
 .depth-1 { box-shadow: var(--encaex-sombra); border-radius: .5rem; }
 
 /* ---------- Encabezado, menu y pie ---------- */
 header {
-    background-color: var(--encaex-navy);
+    background-color: var(--encaex-azul);
     color: var(--encaex-blanco);
-    box-shadow: 0 2px 10px rgba(16, 41, 73, .3);
+    box-shadow: 0 2px 10px rgba(15, 42, 77, .3);
 }
 header h1 { color: var(--encaex-blanco); font-size: 1.35rem; letter-spacing: .02em; }
 header .username { color: var(--encaex-blanco); }
 header .username a { color: var(--encaex-blanco); }
-header nav { background-color: var(--encaex-navy); }
+header nav { background-color: var(--encaex-azul); }
 header nav ul { border-top-color: rgba(255, 255, 255, .18); }
 header ul li { border-color: rgba(255, 255, 255, .18); }
 header ul li a, header ul li span {
@@ -65,13 +70,13 @@ header ul li a, header ul li span {
     gap: .45rem;
 }
 header ul li a:hover {
-    background-color: var(--encaex-amarillo);
-    color: var(--encaex-navy) !important;
+    background-color: var(--encaex-ambar);
+    color: var(--encaex-azul) !important;
 }
 .hmb { background-color: var(--encaex-blanco); }
 .ico { vertical-align: -.2em; flex: none; }
 
-footer { background-color: var(--encaex-navy); color: var(--encaex-blanco); }
+footer { background-color: var(--encaex-azul); color: var(--encaex-blanco); }
 
 /* En escritorio el menu va en linea; en movil sigue siendo off-canvas. */
 @media (min-width: 768px) {
@@ -96,9 +101,9 @@ footer { background-color: var(--encaex-navy); color: var(--encaex-blanco); }
 
 /* ---------- Botones ---------- */
 button, a.btn {
-    background-color: var(--encaex-navy);
+    background-color: var(--encaex-azul);
     color: var(--encaex-blanco);
-    border: 2px solid var(--encaex-navy);
+    border: 2px solid var(--encaex-azul);
     border-radius: .35rem;
     padding: .55rem 1.1rem;
     font-size: 1rem;
@@ -111,19 +116,19 @@ button, a.btn {
     gap: .4rem;
 }
 button:hover, a.btn:hover {
-    background-color: var(--encaex-amarillo);
-    border-color: var(--encaex-amarillo);
-    color: var(--encaex-navy);
-    box-shadow: 0 3px 10px rgba(16, 41, 73, .25);
+    background-color: var(--encaex-ambar);
+    border-color: var(--encaex-ambar);
+    color: var(--encaex-azul);
+    box-shadow: 0 3px 10px rgba(15, 42, 77, .25);
 }
 button.primary {
-    background-color: var(--encaex-amarillo);
-    border-color: var(--encaex-amarillo);
-    color: var(--encaex-navy);
+    background-color: var(--encaex-ambar);
+    border-color: var(--encaex-ambar);
+    color: var(--encaex-azul);
 }
 button.primary:hover {
-    background-color: var(--encaex-navy);
-    border-color: var(--encaex-navy);
+    background-color: var(--encaex-azul);
+    border-color: var(--encaex-azul);
     color: var(--encaex-blanco);
 }
 a.btn { border-radius: .35rem; }
@@ -137,7 +142,7 @@ a.btn { border-radius: .35rem; }
     overflow: hidden;
     box-shadow: var(--encaex-sombra);
 }
-.WWList table thead { background-color: var(--encaex-navy); color: var(--encaex-blanco); }
+.WWList table thead { background-color: var(--encaex-azul); color: var(--encaex-blanco); }
 .WWList table thead th, .WWList table tbody td {
     padding: .6rem .7rem;
     border-bottom: 1px solid var(--encaex-borde);
@@ -146,15 +151,15 @@ a.btn { border-radius: .35rem; }
 }
 .WWList table thead th { font-size: .82rem; letter-spacing: .03em; }
 .WWList table tbody tr:nth-child(2n) { background-color: var(--encaex-hielo); }
-.WWList table tbody tr:hover { outline-color: var(--encaex-amarillo); background-color: #fff9e0; }
+.WWList table tbody tr:hover { outline-color: var(--encaex-ambar); background-color: var(--encaex-ambar-claro); }
 .WWList table thead th a, .WWList table thead th a:visited {
     color: var(--encaex-blanco);
     font-weight: 700;
     text-decoration: none;
 }
-.WWList table thead th a:hover { color: var(--encaex-amarillo); }
-.WWList table thead th a::after { color: var(--encaex-amarillo); font-size: .8em; }
-.WWList table tbody td a, .WWList table tbody td a:visited { color: var(--encaex-navy); }
+.WWList table thead th a:hover { color: var(--encaex-ambar); }
+.WWList table thead th a::after { color: var(--encaex-ambar); font-size: .8em; }
+.WWList table tbody td a, .WWList table tbody td a:visited { color: var(--encaex-azul); }
 .WWList table tbody td.center, .WWList table thead th.center { text-align: center; white-space: nowrap; }
 
 /* Orden de columnas: los indicadores se dibujan con CSS, sin iconos externos. */
@@ -174,20 +179,20 @@ a.btn { border-radius: .35rem; }
     text-decoration: none;
     white-space: nowrap;
 }
-.acc-ver { background-color: var(--encaex-hielo); border-color: var(--encaex-borde); color: var(--encaex-navy); }
-.acc-ver:hover { background-color: var(--encaex-navy); color: var(--encaex-blanco); }
-.acc-editar { background-color: var(--encaex-navy); color: var(--encaex-blanco); }
-.acc-editar:hover { background-color: var(--encaex-amarillo); color: var(--encaex-navy); }
-.acc-eliminar { background-color: var(--encaex-rojo); color: var(--encaex-blanco); }
-.acc-eliminar:hover { background-color: var(--encaex-navy); color: var(--encaex-blanco); }
-.acc-nuevo { background-color: var(--encaex-amarillo); border-color: var(--encaex-amarillo); color: var(--encaex-navy); }
-.acc-nuevo:hover { background-color: var(--encaex-navy); border-color: var(--encaex-navy); color: var(--encaex-blanco); }
+.acc-ver { background-color: var(--encaex-hielo); border-color: var(--encaex-borde); color: var(--encaex-azul); }
+.acc-ver:hover { background-color: var(--encaex-azul); color: var(--encaex-blanco); }
+.acc-editar { background-color: var(--encaex-azul); color: var(--encaex-blanco); }
+.acc-editar:hover { background-color: var(--encaex-ambar); color: var(--encaex-azul); }
+.acc-eliminar { background-color: var(--encaex-vino); color: var(--encaex-blanco); }
+.acc-eliminar:hover { background-color: var(--encaex-azul); color: var(--encaex-blanco); }
+.acc-nuevo { background-color: var(--encaex-ambar); border-color: var(--encaex-ambar); color: var(--encaex-azul); }
+.acc-nuevo:hover { background-color: var(--encaex-azul); border-color: var(--encaex-azul); color: var(--encaex-blanco); }
 
 /* En la tabla el color de la pastilla debe ganar al color general de los enlaces. */
-.WWList table tbody td a.acc-ver { color: var(--encaex-navy); }
+.WWList table tbody td a.acc-ver { color: var(--encaex-azul); }
 .WWList table tbody td a.acc-ver:hover { color: var(--encaex-blanco); }
 .WWList table tbody td a.acc-editar { color: var(--encaex-blanco); }
-.WWList table tbody td a.acc-editar:hover { color: var(--encaex-navy); }
+.WWList table tbody td a.acc-editar:hover { color: var(--encaex-azul); }
 .WWList table tbody td a.acc-eliminar { color: var(--encaex-blanco); }
 .WWList table tbody td a.acc-eliminar:hover { color: var(--encaex-blanco); }
 
@@ -200,25 +205,25 @@ a.btn { border-radius: .35rem; }
     font-weight: 700;
     background-color: var(--encaex-hielo);
     border: 1px solid var(--encaex-borde);
-    color: var(--encaex-navy);
+    color: var(--encaex-azul);
 }
-.estado-ACT { background-color: #e3f5ec; border-color: var(--encaex-verde); color: var(--encaex-verde); }
-.estado-INA { background-color: #fbe9e7; border-color: var(--encaex-rojo); color: var(--encaex-rojo); }
+.estado-ACT { background-color: var(--encaex-verde-claro); border-color: var(--encaex-verde); color: var(--encaex-verde); }
+.estado-INA { background-color: var(--encaex-vino-claro); border-color: var(--encaex-vino); color: var(--encaex-vino); }
 
 /* ---------- Formularios ---------- */
-label { font-weight: 700; color: var(--encaex-navy); }
+label { font-weight: 700; color: var(--encaex-azul); }
 
 input, textarea, select {
     background-color: var(--encaex-blanco);
-    border: 1px solid var(--encaex-borde);
+    border: 1px solid var(--encaex-gris);
     border-radius: .3rem;
     padding: .55rem .6rem;
-    color: var(--encaex-navy);
+    color: var(--encaex-azul);
 }
 input:focus, textarea:focus, select:focus {
-    outline: 2px solid var(--encaex-amarillo);
+    outline: 2px solid var(--encaex-ambar);
     outline-offset: 1px;
-    border-color: var(--encaex-navy);
+    border-color: var(--encaex-azul);
 }
 input:autofill, textarea:autofill, select:autofill { background-color: var(--encaex-blanco) !important; }
 
@@ -234,7 +239,7 @@ input:autofill, textarea:autofill, select:autofill { background-color: var(--enc
 
 /* Formulario de los modulos */
 .encaex-form-titulo {
-    background-color: var(--encaex-navy);
+    background-color: var(--encaex-azul);
     border-radius: .6rem .6rem 0 0;
     padding: 1rem 1.5rem;
     max-width: 760px;
@@ -253,7 +258,8 @@ input:autofill, textarea:autofill, select:autofill { background-color: var(--enc
 }
 input[readonly], select[disabled], textarea[readonly] {
     background-color: var(--encaex-hielo);
-    color: var(--encaex-gris);
+    color: var(--encaex-azul);
+    opacity: .7;
 }
 
 /* ---------- Paginacion ---------- */
@@ -277,15 +283,15 @@ input[readonly], select[disabled], textarea[readonly] {
     font-size: .9rem;
     background-color: var(--encaex-blanco);
     border-color: var(--encaex-borde);
-    color: var(--encaex-navy);
+    color: var(--encaex-azul);
 }
-.pagination a.btn:hover { background-color: var(--encaex-amarillo); border-color: var(--encaex-amarillo); }
+.pagination a.btn:hover { background-color: var(--encaex-ambar); border-color: var(--encaex-ambar); }
 .pagination a.active {
-    background-color: var(--encaex-navy);
-    border-color: var(--encaex-navy);
+    background-color: var(--encaex-azul);
+    border-color: var(--encaex-azul);
     color: var(--encaex-blanco);
 }
-.pagination .pag-info { color: var(--encaex-gris); font-size: .9rem; }
+.pagination .pag-info { color: var(--encaex-azul); opacity: .7; font-size: .9rem; }
 
 /* ---------- Portada ---------- */
 .encaex-portada {
@@ -306,7 +312,7 @@ input[readonly], select[disabled], textarea[readonly] {
 
 /* ---------- Acceso (login y registro) ---------- */
 .encaex-auth .encaex-auth-cabecera {
-    background-color: var(--encaex-navy);
+    background-color: var(--encaex-azul);
     border-radius: .6rem .6rem 0 0;
     padding: 1rem 1.25rem;
 }
@@ -323,7 +329,7 @@ input[readonly], select[disabled], textarea[readonly] {
 /* ---------- Avisos ---------- */
 .encaex-aviso {
     background-color: var(--encaex-hielo);
-    border-left: 4px solid var(--encaex-amarillo);
+    border-left: 4px solid var(--encaex-ambar);
     border-radius: .4rem;
     padding: 1rem 1.25rem;
 }
