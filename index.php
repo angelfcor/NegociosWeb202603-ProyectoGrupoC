@@ -15,6 +15,11 @@ use Utilities\Context;
 use Utilities\Site;
 
 require __DIR__ . '/vendor/autoload.php';
+
+header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: DENY');
+header('Referrer-Policy: strict-origin-when-cross-origin');
+
 \Utilities\Security::startSession();
 
 try {

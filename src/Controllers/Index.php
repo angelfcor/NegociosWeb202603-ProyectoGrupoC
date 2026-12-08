@@ -33,7 +33,7 @@ class Index extends PublicController
             "srvnom"
         ]);
 
-        $isLogged = Security::isLogged();
+        $isLogged = Security::isLogged() && Security::hasActiveSession();
         $ownerId = $isLogged ? (int) Security::getUserId() : CartFns::getAnonCartId(false);
         $cartSummary = $ownerId ? DaoCart::getCartSummary($isLogged, $ownerId) : [
             "totalItems" => 0,

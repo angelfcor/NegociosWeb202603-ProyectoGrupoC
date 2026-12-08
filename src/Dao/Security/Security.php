@@ -153,6 +153,14 @@ class Security extends \Dao\Table
         return self::obtenerUnRegistro($sqlstr, $params);
     }
 
+    static public function getUsuarioById($userCod)
+    {
+        return self::obtenerUnRegistro(
+            "SELECT * FROM usuario WHERE usercod = :usercod LIMIT 1;",
+            ["usercod" => (int) $userCod]
+        );
+    }
+
     static private function _saltPassword($password)
     {
         return hash_hmac(
@@ -218,10 +226,22 @@ class Security extends \Dao\Table
 
     static public function getFeatureByUsuario($userCod, $fncod)
     {
-        $sqlstr = "select * from
-        funciones_roles a inner join roles_usuarios b on a.rolescod = b.rolescod
-        where a.fnrolest = 'ACT' and b.roleuserest='ACT' and b.usercod=:usercod
-        and a.fncod=:fncod limit 1;";
+        $sqlstr = "SELECT a.fncod
+        FROM funciones_roles a
+        INNER JOIN roles_usuarios b ON a.rolescod = b.rolescod
+        INNER JOIN roles r ON b.rolescod = r.rolescod
+        INNER JOIN funciones f ON a.fncod = f.fncod
+        INNER JOIN usuario u ON b.usercod = u.usercod
+        WHERE a.fnrolest = 'ACT'
+          AND b.roleuserest = 'ACT'
+          AND r.rolesest = 'ACT'
+          AND f.fnest = 'ACT'
+          AND u.userest = 'ACT'
+          AND (b.roleuserexp IS NULL OR b.roleuserexp > NOW())
+          AND (a.fnexp IS NULL OR a.fnexp > NOW())
+          AND b.usercod = :usercod
+          AND a.fncod = :fncod
+        LIMIT 1;";
         $resultados = self::obtenerRegistros(
             $sqlstr,
             array(
@@ -282,9 +302,17 @@ class Security extends \Dao\Table
 
     static public function isUsuarioInRol($userCod, $rolescod)
     {
-        $sqlstr = "select * from roles a inner join
-        roles_usuarios b on a.rolescod = b.rolescod where a.rolesest = 'ACT'
-        and b.usercod=:usercod and a.rolescod=:rolescod limit 1;";
+        $sqlstr = "SELECT a.rolescod
+        FROM roles a
+        INNER JOIN roles_usuarios b ON a.rolescod = b.rolescod
+        INNER JOIN usuario u ON b.usercod = u.usercod
+        WHERE a.rolesest = 'ACT'
+          AND b.roleuserest = 'ACT'
+          AND u.userest = 'ACT'
+          AND (b.roleuserexp IS NULL OR b.roleuserexp > NOW())
+          AND b.usercod = :usercod
+          AND a.rolescod = :rolescod
+        LIMIT 1;";
         $resultados = self::obtenerRegistros(
             $sqlstr,
             array(
@@ -297,9 +325,15 @@ class Security extends \Dao\Table
 
     static public function getRolesByUsuario($userCod)
     {
-        $sqlstr = "select * from roles a inner join
-        roles_usuarios b on a.rolescod = b.rolescod where a.rolesest = 'ACT'
-        and b.usercod=:usercod;";
+        $sqlstr = "SELECT a.*
+        FROM roles a
+        INNER JOIN roles_usuarios b ON a.rolescod = b.rolescod
+        INNER JOIN usuario u ON b.usercod = u.usercod
+        WHERE a.rolesest = 'ACT'
+          AND b.roleuserest = 'ACT'
+          AND u.userest = 'ACT'
+          AND (b.roleuserexp IS NULL OR b.roleuserexp > NOW())
+          AND b.usercod = :usercod;";
         $resultados = self::obtenerRegistros(
             $sqlstr,
             array(

@@ -20,8 +20,7 @@ class Site
         if (isset($_GET["page"])) {
             $pageRequest = str_replace(array("_", "-", "."), "\\", $_GET["page"]);
         }
-        Context::setArrayToContext($_GET);
-        Context::setContext("request_uri", $_SERVER["REQUEST_URI"]);
+        Context::setContext("request_uri", $_SERVER["REQUEST_URI"] ?? "");
         return "Controllers\\" . $pageRequest;
         //  \\Controllers\\rpts\\reportusers 
     }

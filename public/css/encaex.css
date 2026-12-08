@@ -99,6 +99,55 @@ footer { background-color: var(--encaex-azul); color: var(--encaex-blanco); }
     header .username { margin-left: auto; margin-right: 1rem; }
 }
 
+/* Cierre de sesion por POST, con apariencia de enlace de navegacion. */
+header ul li form.logout-form,
+header .username form.logout-form {
+    margin: 0;
+}
+header ul li button.logout-link {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    width: 100%;
+    padding: .95rem 1rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--encaex-blanco) !important;
+    font: inherit;
+    text-align: left;
+}
+header ul li button.logout-link:hover {
+    background-color: var(--encaex-ambar);
+    color: var(--encaex-azul) !important;
+}
+header .username {
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+}
+header .username button.logout-icon {
+    display: inline-flex;
+    padding: .25rem;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--encaex-blanco);
+}
+header .username button.logout-icon:hover {
+    background: transparent;
+    color: var(--encaex-ambar);
+}
+header button.logout-link:focus-visible,
+header button.logout-icon:focus-visible {
+    outline: 2px solid var(--encaex-ambar);
+    outline-offset: 2px;
+}
+@media (min-width: 768px) {
+    header ul li button.logout-link { padding: .55rem .8rem; }
+}
+
 /* ---------- Botones ---------- */
 button, a.btn {
     background-color: var(--encaex-azul);

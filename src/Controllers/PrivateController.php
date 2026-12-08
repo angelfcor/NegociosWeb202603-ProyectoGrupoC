@@ -35,7 +35,7 @@ abstract class PrivateController extends PublicController
     }
     private function _isAuthenticated()
     {
-        if (!\Utilities\Security::isLogged()){
+        if (!\Utilities\Security::hasActiveSession()){
             throw new PrivateNoLoggedException();
         }
     }

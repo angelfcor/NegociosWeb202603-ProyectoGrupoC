@@ -11,14 +11,12 @@ class CheckoutAccess
         . "El administrador gestiona rutas, servicios y salidas.";
 
     /**
-     * El area de checkout (carretilla, pago y ordenes) es exclusiva del rol cliente.
-     *
-     * Si el usuario en sesion es administrador se muestra la pagina de aviso y se
-     * devuelve true para que el controlador detenga su ejecucion.
+     * Detiene el acceso de administradores y de usuarios sin el rol cliente.
+     * Los visitantes anonimos si pueden usar la carretilla temporal.
      */
-    public static function bloquearSiEsAdministrador(): bool
+    public static function bloquearSiNoPuedeReservar(): bool
     {
-        if (!Security::isAdmin()) {
+        if (self::puedeReservar()) {
             return false;
         }
 
@@ -27,12 +25,22 @@ class CheckoutAccess
     }
 
     /**
-     * Indica si el usuario puede reservar cupos (agregar a la carretilla y pagar).
-     * El administrador solo consulta: el catalogo le queda en modo lectura.
+     * Un anonimo puede reservar temporalmente. Una cuenta autenticada debe estar
+     * activa, tener el rol cliente vigente y no tener el rol administrador.
      */
     public static function puedeReservar(): bool
     {
-        return !Security::isAdmin();
+        if (!Security::isLogged()) {
+            return true;
+        }
+        if (!Security::hasActiveSession()) {
+            return true;
+        }
+        if (Security::isAdmin()) {
+            return false;
+        }
+
+        return Security::isInRol(Security::getUserId(), "cliente");
     }
 
     private function __construct()

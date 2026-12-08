@@ -17,11 +17,11 @@ class Accept extends PublicController
 {
     public function run(): void
     {
-        if (!Security::isLogged()) {
+        if (!Security::hasActiveSession()) {
             throw new PrivateNoLoggedException();
         }
 
-        if (CheckoutAccess::bloquearSiEsAdministrador()) {
+        if (CheckoutAccess::bloquearSiNoPuedeReservar()) {
             return;
         }
 

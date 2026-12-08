@@ -30,11 +30,21 @@
         {{foreach NAVIGATION}}
             <li><a href="{{nav_url}}">{{nav_label}}</a></li>
         {{endfor NAVIGATION}}
-        <li><a href="index.php?page=Sec_Logout"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4"/><path d="m16 16 5-4-5-4"/><path d="M21 12H9"/></svg>&nbsp;Salir</a></li>
+        <li>
+          <form method="post" action="index.php?page=Sec_Logout" class="logout-form">
+            <input type="hidden" name="xsftoken" value="{{logoutCsrfToken}}" />
+            <button type="submit" class="logout-link"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4"/><path d="m16 16 5-4-5-4"/><path d="M21 12H9"/></svg>&nbsp;Salir</button>
+          </form>
+        </li>
       </ul>
     </nav>
     {{with login}}
-    <span class="username">{{userName}} <a href="index.php?page=Sec_Logout" aria-label="Salir"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4"/><path d="m16 16 5-4-5-4"/><path d="M21 12H9"/></svg></a></span>
+    <span class="username">{{userName}}
+      <form method="post" action="index.php?page=Sec_Logout" class="logout-form logout-icon-form">
+        <input type="hidden" name="xsftoken" value="{{~logoutCsrfToken}}" />
+        <button type="submit" class="logout-icon" aria-label="Salir"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4"/><path d="m16 16 5-4-5-4"/><path d="M21 12H9"/></svg></button>
+      </form>
+    </span>
     {{endwith login}}
   </header>
   <main>

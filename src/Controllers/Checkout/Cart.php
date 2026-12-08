@@ -17,7 +17,7 @@ class Cart extends PublicController
 
     public function run(): void
     {
-        if (CheckoutAccess::bloquearSiEsAdministrador()) {
+        if (CheckoutAccess::bloquearSiNoPuedeReservar()) {
             return;
         }
 

@@ -31,6 +31,16 @@ abstract class PublicController implements IController
         $this->name = get_class($this);
         \Utilities\Nav::setPublicNavContext();
         if (\Utilities\Security::isLogged()){
+            $login = \Utilities\Security::getUser();
+            if (is_array($login)) {
+                $login["userName"] = \Utilities\Html::esc((string) ($login["userName"] ?? ""));
+                $login["userEmail"] = \Utilities\Html::esc((string) ($login["userEmail"] ?? ""));
+                \Utilities\Context::setContext("login", $login);
+            }
+            \Utilities\Context::setContext(
+                "logoutCsrfToken",
+                \Utilities\Security::csrfToken()
+            );
             $layoutFile = \Utilities\Context::getContextByKey("PRIVATE_LAYOUT");
             if ($layoutFile !== "") {
                 \Utilities\Context::setContext(

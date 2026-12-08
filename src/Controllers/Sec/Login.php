@@ -4,6 +4,7 @@ namespace Controllers\Sec;
 
 use Dao\Cart\Cart as DaoCart;
 use Utilities\Cart\CartFns;
+use Utilities\CheckoutAccess;
 use Utilities\Html;
 
 class Login extends \Controllers\PublicController
@@ -53,7 +54,15 @@ class Login extends \Controllers\PublicController
                 $dbUser = \Dao\Security\Security::getUsuarioByEmail($this->txtEmail);
 
                 if ($dbUser) {
-                    if ($dbUser["userest"] != \Dao\Security\Estados::ACTIVO) {
+                    $passwordExpiresAt = !empty($dbUser["userpswdexp"])
+                        ? strtotime((string) $dbUser["userpswdexp"])
+                        : false;
+                    $passwordExpired = $passwordExpiresAt !== false && $passwordExpiresAt <= time();
+                    if (
+                        $dbUser["userest"] !== \Dao\Security\Estados::ACTIVO ||
+                        $dbUser["userpswdest"] !== \Dao\Security\Estados::ACTIVO ||
+                        $passwordExpired
+                    ) {
                         $this->generalError = "¡Credenciales son incorrectas!";
                         $this->hasError = true;
                     }
@@ -75,7 +84,7 @@ class Login extends \Controllers\PublicController
                             $dbUser["useremail"]
                         );
 
-                        if ($anonCartId !== "") {
+                        if ($anonCartId !== "" && CheckoutAccess::puedeReservar()) {
                             DaoCart::transferAnonToUser($anonCartId, (int) $dbUser["usercod"]);
                         }
 
@@ -103,16 +112,31 @@ class Login extends \Controllers\PublicController
     private function sanitizeRedirTo(string $raw): string
     {
         $raw = trim($raw);
-        if ($raw === "") {
+        if ($raw === "" || preg_match('/[\x00-\x1F\x7F\\\\]/', $raw)) {
             return "";
         }
-        if (strpos($raw, "http://") === 0 || strpos($raw, "https://") === 0 || strpos($raw, "//") === 0) {
+
+        $parts = parse_url($raw);
+        if (
+            $parts === false ||
+            isset($parts["scheme"]) ||
+            isset($parts["host"]) ||
+            strpos($raw, "//") === 0
+        ) {
             return "";
         }
-        if (preg_match("/[\r\n]/", $raw)) {
-            return "";
+
+        $path = $parts["path"] ?? "";
+        if ($path === "index.php") {
+            return $raw;
         }
-        return $raw;
+
+        $baseDir = rtrim((string) \Utilities\Context::getContextByKey("BASE_DIR"), "/");
+        if ($baseDir !== "" && $path === $baseDir . "/index.php") {
+            return $raw;
+        }
+
+        return "";
     }
 
     private function getViewData(): array

@@ -21,7 +21,7 @@ class Catalogo extends PublicController
 
     public function run(): void
     {
-        $isLogged = Security::isLogged();
+        $isLogged = Security::isLogged() && Security::hasActiveSession();
         $ownerId = $isLogged ? (int) Security::getUserId() : CartFns::getAnonCartId(true);
         $puedeReservar = CheckoutAccess::puedeReservar();
 

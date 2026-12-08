@@ -70,7 +70,11 @@ class Security
             );
         }
 
-        unset($_SESSION["csrf"]);
+        unset(
+            $_SESSION["csrf"],
+            $_SESSION["paypal_checkout"],
+            $_SESSION["orderid"]
+        );
 
         $_SESSION["login"] = [
             "isLogged" => true,
@@ -113,6 +117,25 @@ class Security
     {
         return isset($_SESSION["login"]["isLogged"]) &&
             $_SESSION["login"]["isLogged"] === true;
+    }
+
+    /**
+     * Comprueba que la sesion pertenezca a una cuenta que siga activa.
+     * Las areas privadas deben usar esta validacion y no solo isLogged().
+     */
+    public static function hasActiveSession(): bool
+    {
+        if (!self::isLogged()) {
+            return false;
+        }
+
+        $user = DaoSecurity::getUsuarioById(self::getUserId());
+        if (!$user || $user["userest"] !== \Dao\Security\Estados::ACTIVO) {
+            self::logout();
+            return false;
+        }
+
+        return true;
     }
 
     public static function getUser()

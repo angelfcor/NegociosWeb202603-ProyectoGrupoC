@@ -1,0 +1,11 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule "(^|/)\." - [F,L]
+    RewriteRule "^(?:src|vendor|docs)/" - [F,L,NC]
+</IfModule>
+
+<FilesMatch "(?:\.env|\.sql|\.tpl|\.log|\.lock|composer\.json)$">
+    Require all denied
+</FilesMatch>
