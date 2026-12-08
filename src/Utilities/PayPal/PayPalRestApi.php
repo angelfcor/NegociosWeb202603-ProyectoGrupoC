@@ -2,7 +2,7 @@
 
 namespace Utilities\PayPal;
 
-use Utilities\Paypal\PayPalOrder;
+use Utilities\PayPal\PayPalOrder;
 
 class PayPalRestApi
 {
@@ -87,8 +87,16 @@ class PayPalRestApi
         $this->_tokenNonce = $response->nonce ?? "";
     }
 
-    public function createOrder(PayPalOrder $order)
+    public function createOrder(PayPalOrder $order, ?string $requestId = null)
     {
+        $headers = array(
+            "Content-Type: application/json",
+            "Authorization: Bearer " . $this->getAccessToken()
+        );
+        if ($requestId !== null && $requestId !== "") {
+            $headers[] = "PayPal-Request-Id: " . $requestId;
+        }
+
         $curl = curl_init();
         curl_setopt_array($curl, array(
             CURLOPT_URL => $this->_baseUrl . "/v2/checkout/orders",
@@ -101,10 +109,7 @@ class PayPalRestApi
             CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
             CURLOPT_CUSTOMREQUEST => "POST",
             CURLOPT_POSTFIELDS => json_encode($order->getOrder()),
-            CURLOPT_HTTPHEADER => array(
-                "Content-Type: application/json",
-                "Authorization: Bearer " . $this->getAccessToken()
-            ),
+            CURLOPT_HTTPHEADER => $headers,
         ));
 
         $rawResponse = curl_exec($curl);
@@ -129,8 +134,16 @@ class PayPalRestApi
         return $response;
     }
 
-    public function captureOrder($orderId)
+    public function captureOrder($orderId, ?string $requestId = null)
     {
+        $headers = array(
+            "Content-Type: application/json",
+            "Authorization: Bearer " . $this->getAccessToken()
+        );
+        if ($requestId !== null && $requestId !== "") {
+            $headers[] = "PayPal-Request-Id: " . $requestId;
+        }
+
         $curl = curl_init();
         curl_setopt_array($curl, array(
             CURLOPT_URL => $this->_baseUrl . "/v2/checkout/orders/" . urlencode((string) $orderId) . "/capture",
@@ -143,10 +156,7 @@ class PayPalRestApi
             CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
             CURLOPT_CUSTOMREQUEST => "POST",
             CURLOPT_POSTFIELDS => "{}",
-            CURLOPT_HTTPHEADER => array(
-                "Content-Type: application/json",
-                "Authorization: Bearer " . $this->getAccessToken()
-            ),
+            CURLOPT_HTTPHEADER => $headers,
         ));
 
         $rawResponse = curl_exec($curl);
@@ -166,6 +176,43 @@ class PayPalRestApi
             }
             $msg = ($response->message ?? "No se pudo capturar el pago en PayPal.") . $detail;
             throw new \Exception("PayPal captureOrder (" . $httpCode . "): " . $msg);
+        }
+
+        return $response;
+    }
+
+    public function getOrder($orderId)
+    {
+        $curl = curl_init();
+        curl_setopt_array($curl, array(
+            CURLOPT_URL => $this->_baseUrl . "/v2/checkout/orders/" . urlencode((string) $orderId),
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_ENCODING => "",
+            CURLOPT_MAXREDIRS => 10,
+            CURLOPT_CONNECTTIMEOUT => 10,
+            CURLOPT_TIMEOUT => 30,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+            CURLOPT_CUSTOMREQUEST => "GET",
+            CURLOPT_HTTPHEADER => array(
+                "Content-Type: application/json",
+                "Authorization: Bearer " . $this->getAccessToken()
+            ),
+        ));
+
+        $rawResponse = curl_exec($curl);
+        $curlError = curl_error($curl);
+        $httpCode = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
+        curl_close($curl);
+
+        if ($rawResponse === false || $curlError !== "") {
+            throw new \Exception("Error de conexion al consultar la orden en PayPal: " . $curlError);
+        }
+
+        $response = json_decode($rawResponse);
+        if (!$response || $httpCode >= 400 || empty($response->id)) {
+            $msg = $response->message ?? "No se pudo consultar la orden en PayPal.";
+            throw new \Exception("PayPal getOrder (" . $httpCode . "): " . $msg);
         }
 
         return $response;

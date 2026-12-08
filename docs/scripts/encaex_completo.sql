@@ -2,13 +2,14 @@
 -- ENCAEX Cupos - instalacion completa de la base de datos
 --
 -- Este archivo es el consolidado de los scripts modulares de esta carpeta:
---     00+01+02+03+04+05
+--     00+01+02+03+04+05+06
 --       00_database.sql       crea la base de datos encaex
 --       01_security.sql       tablas de seguridad (usuario, roles, funciones, bitacora)
 --       02_carretillas.sql    tablas de products, carretilla y carretillaanom
 --       03_encaex.sql         tablas de rutas y servicios + columnas de products
 --       04_seed.sql           datos de prueba (roles, permisos, usuarios, negocio)
 --       05_ordenes_paypal.sql tablas de ordenes (PayPal) y sus permisos
+--       06_checkout_integridad.sql ordenes pendientes, snapshots e idempotencia
 --
 -- Si se modifica un script modular hay que regenerar este consolidado.
 -- Codificacion: UTF-8 sin BOM.
@@ -312,23 +313,23 @@ INSERT INTO `servicios` (`srvcod`, `srvnom`, `srvdsc`, `srvest`) VALUES
     (2, 'Carga consolidada', 'Carga comercial consolidada con apoyo en el proceso aduanal.', 'ACT'),
     (3, 'Distribucion nacional', 'Carga puerta a puerta entre ciudades de Honduras.', 'ACT');
 
--- 12 salidas = 3 servicios/rutas x 4 jueves de diciembre 2026.
+-- 12 salidas = 3 servicios/rutas x 4 fechas futuras, generadas al importar.
 -- productStock = libras disponibles; productCapacidad = libras totales; productPrice = USD por libra.
 INSERT INTO `products`
     (`productName`, `productDescription`, `productPrice`, `productImgUrl`, `productStock`, `productCapacidad`, `productSalida`, `rutacod`, `srvcod`, `productStatus`)
 VALUES
-    ('One Box · Miami → San Pedro Sula', 'Salida semanal de One Box.', 2.50, 'public/imgs/hero/1.jpg', 520, 800, '2026-12-03 18:00:00', 1, 1, 'ACT'),
-    ('One Box · Miami → San Pedro Sula', 'Salida semanal de One Box.', 2.50, 'public/imgs/hero/1.jpg', 800, 800, '2026-12-10 18:00:00', 1, 1, 'ACT'),
-    ('One Box · Miami → San Pedro Sula', 'Salida semanal de One Box.', 2.50, 'public/imgs/hero/1.jpg', 800, 800, '2026-12-17 18:00:00', 1, 1, 'ACT'),
-    ('One Box · Miami → San Pedro Sula', 'Salida semanal de One Box.', 2.50, 'public/imgs/hero/1.jpg', 800, 800, '2026-12-24 18:00:00', 1, 1, 'ACT'),
-    ('Carga consolidada · Miami → Tegucigalpa', 'Salida semanal de carga consolidada.', 1.90, 'public/imgs/hero/2.jpg', 0, 2000, '2026-12-03 20:00:00', 2, 2, 'ACT'),
-    ('Carga consolidada · Miami → Tegucigalpa', 'Salida semanal de carga consolidada.', 1.90, 'public/imgs/hero/2.jpg', 1350, 2000, '2026-12-10 20:00:00', 2, 2, 'ACT'),
-    ('Carga consolidada · Miami → Tegucigalpa', 'Salida semanal de carga consolidada.', 1.90, 'public/imgs/hero/2.jpg', 2000, 2000, '2026-12-17 20:00:00', 2, 2, 'ACT'),
-    ('Carga consolidada · Miami → Tegucigalpa', 'Salida semanal de carga consolidada.', 1.90, 'public/imgs/hero/2.jpg', 2000, 2000, '2026-12-24 20:00:00', 2, 2, 'ACT'),
-    ('Distribucion nacional · San Pedro Sula → Tegucigalpa', 'Salida de carga nacional.', 0.85, 'public/imgs/hero/3.jpg', 1100, 1500, '2026-12-03 07:00:00', 3, 3, 'ACT'),
-    ('Distribucion nacional · San Pedro Sula → Tegucigalpa', 'Salida de carga nacional.', 0.85, 'public/imgs/hero/3.jpg', 1500, 1500, '2026-12-10 07:00:00', 3, 3, 'ACT'),
-    ('Distribucion nacional · San Pedro Sula → Tegucigalpa', 'Salida de carga nacional.', 0.85, 'public/imgs/hero/3.jpg', 1500, 1500, '2026-12-17 07:00:00', 3, 3, 'ACT'),
-    ('Distribucion nacional · San Pedro Sula → Tegucigalpa', 'Salida de carga nacional.', 0.85, 'public/imgs/hero/3.jpg', 1500, 1500, '2026-12-24 07:00:00', 3, 3, 'ACT');
+    ('One Box · Miami → San Pedro Sula', 'Salida semanal de One Box.', 2.50, 'public/imgs/hero/1.jpg', 520, 800, DATE_ADD(DATE_ADD(CURDATE(), INTERVAL 7 DAY), INTERVAL 18 HOUR), 1, 1, 'ACT'),
+    ('One Box · Miami → San Pedro Sula', 'Salida semanal de One Box.', 2.50, 'public/imgs/hero/1.jpg', 800, 800, DATE_ADD(DATE_ADD(CURDATE(), INTERVAL 14 DAY), INTERVAL 18 HOUR), 1, 1, 'ACT'),
+    ('One Box · Miami → San Pedro Sula', 'Salida semanal de One Box.', 2.50, 'public/imgs/hero/1.jpg', 800, 800, DATE_ADD(DATE_ADD(CURDATE(), INTERVAL 21 DAY), INTERVAL 18 HOUR), 1, 1, 'ACT'),
+    ('One Box · Miami → San Pedro Sula', 'Salida semanal de One Box.', 2.50, 'public/imgs/hero/1.jpg', 800, 800, DATE_ADD(DATE_ADD(CURDATE(), INTERVAL 28 DAY), INTERVAL 18 HOUR), 1, 1, 'ACT'),
+    ('Carga consolidada · Miami → Tegucigalpa', 'Salida semanal de carga consolidada.', 1.90, 'public/imgs/hero/2.jpg', 0, 2000, DATE_ADD(DATE_ADD(CURDATE(), INTERVAL 7 DAY), INTERVAL 20 HOUR), 2, 2, 'ACT'),
+    ('Carga consolidada · Miami → Tegucigalpa', 'Salida semanal de carga consolidada.', 1.90, 'public/imgs/hero/2.jpg', 1350, 2000, DATE_ADD(DATE_ADD(CURDATE(), INTERVAL 14 DAY), INTERVAL 20 HOUR), 2, 2, 'ACT'),
+    ('Carga consolidada · Miami → Tegucigalpa', 'Salida semanal de carga consolidada.', 1.90, 'public/imgs/hero/2.jpg', 2000, 2000, DATE_ADD(DATE_ADD(CURDATE(), INTERVAL 21 DAY), INTERVAL 20 HOUR), 2, 2, 'ACT'),
+    ('Carga consolidada · Miami → Tegucigalpa', 'Salida semanal de carga consolidada.', 1.90, 'public/imgs/hero/2.jpg', 2000, 2000, DATE_ADD(DATE_ADD(CURDATE(), INTERVAL 28 DAY), INTERVAL 20 HOUR), 2, 2, 'ACT'),
+    ('Distribucion nacional · San Pedro Sula → Tegucigalpa', 'Salida de carga nacional.', 0.85, 'public/imgs/hero/3.jpg', 1100, 1500, DATE_ADD(DATE_ADD(CURDATE(), INTERVAL 7 DAY), INTERVAL 7 HOUR), 3, 3, 'ACT'),
+    ('Distribucion nacional · San Pedro Sula → Tegucigalpa', 'Salida de carga nacional.', 0.85, 'public/imgs/hero/3.jpg', 1500, 1500, DATE_ADD(DATE_ADD(CURDATE(), INTERVAL 14 DAY), INTERVAL 7 HOUR), 3, 3, 'ACT'),
+    ('Distribucion nacional · San Pedro Sula → Tegucigalpa', 'Salida de carga nacional.', 0.85, 'public/imgs/hero/3.jpg', 1500, 1500, DATE_ADD(DATE_ADD(CURDATE(), INTERVAL 21 DAY), INTERVAL 7 HOUR), 3, 3, 'ACT'),
+    ('Distribucion nacional · San Pedro Sula → Tegucigalpa', 'Salida de carga nacional.', 0.85, 'public/imgs/hero/3.jpg', 1500, 1500, DATE_ADD(DATE_ADD(CURDATE(), INTERVAL 28 DAY), INTERVAL 7 HOUR), 3, 3, 'ACT');
 
 -- ---------------------------------------------------------------------------
 -- 05_ordenes_paypal.sql
@@ -380,3 +381,47 @@ INSERT IGNORE INTO `funciones_roles` (`rolescod`, `fncod`, `fnrolest`, `fnexp`) 
     ('cliente', 'Menu_Cart', 'ACT', NULL),
     ('cliente', 'Menu_Ordenes', 'ACT', NULL),
     ('cliente', 'Controllers\\Checkout\\Ordenes', 'ACT', NULL);
+
+-- ---------------------------------------------------------------------------
+-- 06_checkout_integridad.sql
+-- ---------------------------------------------------------------------------
+SET NAMES utf8mb4;
+USE `encaex`;
+
+-- Checkout durable: instantanea de carretilla, idempotencia y conciliacion.
+ALTER TABLE `ordenes`
+    ADD COLUMN `checkout_uuid` varchar(32) DEFAULT NULL AFTER `ordenest`,
+    ADD COLUMN `expires_at` datetime DEFAULT NULL AFTER `checkout_uuid`,
+    ADD COLUMN `conciliacion_msg` varchar(255) DEFAULT NULL AFTER `paypal_raw`,
+    ADD UNIQUE KEY `ordenes_checkout_uuid_UNIQUE` (`checkout_uuid`),
+    ADD UNIQUE KEY `paypal_capture_id_UNIQUE` (`paypal_capture_id`),
+    ADD KEY `ordenes_estado_expira_idx` (`ordenest`, `expires_at`);
+
+ALTER TABLE `ordenes_detalle`
+    ADD COLUMN `productName` varchar(255) DEFAULT NULL AFTER `productId`,
+    ADD COLUMN `productSalida` datetime DEFAULT NULL AFTER `productName`,
+    ADD COLUMN `rutaorigen` varchar(255) DEFAULT NULL AFTER `productSalida`,
+    ADD COLUMN `rutadestino` varchar(255) DEFAULT NULL AFTER `rutaorigen`,
+    ADD COLUMN `srvnom` varchar(255) DEFAULT NULL AFTER `rutadestino`;
+
+-- Las ordenes antiguas conservan una instantanea aunque luego cambie el catalogo.
+UPDATE `ordenes_detalle` d
+INNER JOIN `products` p ON d.productId = p.productId
+LEFT JOIN `rutas` r ON p.rutacod = r.rutacod
+LEFT JOIN `servicios` s ON p.srvcod = s.srvcod
+SET d.productName = p.productName,
+    d.productSalida = p.productSalida,
+    d.rutaorigen = r.rutaorigen,
+    d.rutadestino = r.rutadestino,
+    d.srvnom = s.srvnom;
+
+-- Una fila autenticada solo puede pertenecer a un checkout activo.
+ALTER TABLE `carretilla`
+    ADD COLUMN `checkout_uuid` varchar(32) DEFAULT NULL AFTER `crrfching`,
+    ADD KEY `carretilla_checkout_idx` (`checkout_uuid`),
+    ADD KEY `carretilla_fecha_idx` (`crrfching`);
+
+ALTER TABLE `carretilla` ENGINE = InnoDB;
+ALTER TABLE `carretillaanom` ENGINE = InnoDB;
+ALTER TABLE `carretillaanom`
+    ADD KEY `carretillaanom_fecha_idx` (`crrfching`);

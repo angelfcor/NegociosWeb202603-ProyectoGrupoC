@@ -2,7 +2,7 @@
   <div class="grid align-center">
     <div class="col-12 col-m-8">
       <h1>Mis Órdenes y Reservas</h1>
-      <p>Historial de cupos pagados con PayPal.</p>
+      <p>Historial de pagos, cancelaciones y estados de conciliación.</p>
     </div>
     <div class="col-12 col-m-4 right">
       <a href="index.php?page=Checkout_Catalogo"><button type="button" class="primary">Nueva Reserva</button></a>

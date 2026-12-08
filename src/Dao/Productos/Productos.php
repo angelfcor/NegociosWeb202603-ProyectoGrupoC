@@ -178,7 +178,9 @@ class Productos extends Table
             $usage = self::obtenerUnRegistro(
                 "SELECT
                     (SELECT COALESCE(SUM(d.cantidad), 0)
-                     FROM ordenes_detalle d WHERE d.productId = :soldProductId) AS sold,
+                     FROM ordenes_detalle d
+                     INNER JOIN ordenes o ON d.ordencod = o.ordencod
+                     WHERE d.productId = :soldProductId AND o.ordenest = 'PAGADO') AS sold,
                     (SELECT COALESCE(SUM(c.crrctd), 0)
                      FROM carretilla c
                      WHERE c.productId = :authProductId
@@ -198,6 +200,10 @@ class Productos extends Table
                 ],
                 $conn
             );
+            if ($productStatus !== "ACT" || strtotime($productSalida) <= time()) {
+                self::assertNoPendingCheckout($productId, $conn);
+            }
+
             $reserved = (int) $usage["reservedAuth"] + (int) $usage["reservedAnon"];
             $sold = (int) $usage["sold"];
             if ($productStock < $reserved) {
@@ -241,12 +247,49 @@ class Productos extends Table
 
     public static function delete(int $productId)
     {
-        return self::executeNonQuery(
-            PRODUCTOS_DELETE,
-            [
-                "productId" => $productId
-            ]
+        $conn = self::getConn();
+        try {
+            $conn->beginTransaction();
+            $exists = self::obtenerUnRegistro(
+                "SELECT productId FROM products WHERE productId = :productId FOR UPDATE",
+                ["productId" => $productId],
+                $conn
+            );
+            if (!$exists) {
+                throw new \UnexpectedValueException("La salida no existe.");
+            }
+            self::assertNoPendingCheckout($productId, $conn);
+            $result = self::executeNonQuery(
+                PRODUCTOS_DELETE,
+                ["productId" => $productId],
+                $conn
+            );
+            $conn->commit();
+            return $result;
+        } catch (\Throwable $ex) {
+            if ($conn->inTransaction()) {
+                $conn->rollBack();
+            }
+            throw $ex;
+        }
+    }
+
+    private static function assertNoPendingCheckout(int $productId, $conn): void
+    {
+        $pending = self::obtenerUnRegistro(
+            "SELECT COUNT(*) AS total
+             FROM ordenes_detalle d
+             INNER JOIN ordenes o ON d.ordencod = o.ordencod
+             WHERE d.productId = :productId
+               AND o.ordenest IN ('PENDIENTE', 'PAYPAL_CREADO', 'EN_CONCILIACION')",
+            ["productId" => $productId],
+            $conn
         );
+        if ((int) $pending["total"] > 0) {
+            throw new \UnexpectedValueException(
+                "No puedes inactivar ni vencer una salida con pagos pendientes o en conciliacion."
+            );
+        }
     }
 
     public static function existeDuplicado(

@@ -53,12 +53,15 @@
       <h2>Total a pagar: ${{totalAmount}} USD</h2>
     </div>
     <div class="col-12 col-m-6 right">
+      {{if canCheckout}}
       <form action="index.php?page=Checkout_Checkout" method="post">
         <input type="hidden" name="xsftoken" value="{{xsftoken}}" />
-        <button type="submit" class="primary">
-          <i class="fab fa-paypal"></i>&nbsp;Pagar ${{totalAmount}} USD con PayPal
-        </button>
+        <button type="submit" class="primary">Pagar ${{totalAmount}} USD con PayPal</button>
       </form>
+      {{endif canCheckout}}
+      {{ifnot canCheckout}}
+      <p class="error">Debes revisar la carretilla antes de iniciar el pago.</p>
+      {{endifnot canCheckout}}
     </div>
   </div>
 </section>

@@ -48,6 +48,9 @@
           {{ifnot reservaVigente}}
           <br><span class="error">La reserva expiró; actualiza la cantidad para volver a validarla.</span>
           {{endifnot reservaVigente}}
+          {{if pagoEnCurso}}
+          <br><span class="error">Esta salida tiene un pago en curso; revisa Mis Órdenes.</span>
+          {{endif pagoEnCurso}}
         </td>
         <td>{{rutaorigen}} &rarr; {{rutadestino}}</td>
         <td>{{srvnom}}</td>

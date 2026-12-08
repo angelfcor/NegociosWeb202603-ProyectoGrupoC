@@ -48,11 +48,17 @@ class Cart extends PublicController
                         }
                     }
                 } elseif ($action === "remove") {
-                    DaoCart::removeItem($isLogged, $ownerId, $productId);
-                    $this->mensaje = "Salida eliminada de la carretilla.";
+                    if (DaoCart::removeItem($isLogged, $ownerId, $productId)) {
+                        $this->mensaje = "Salida eliminada de la carretilla.";
+                    } else {
+                        $this->error = "No se elimino. La salida no existe o tiene un pago en curso.";
+                    }
                 } elseif ($action === "clear") {
-                    DaoCart::clearCart($isLogged, $ownerId);
-                    $this->mensaje = "Carretilla vaciada.";
+                    if (DaoCart::clearCart($isLogged, $ownerId)) {
+                        $this->mensaje = "Carretilla vaciada.";
+                    } else {
+                        $this->error = "Hay articulos con pago en curso que no se pueden eliminar.";
+                    }
                 }
             }
         }

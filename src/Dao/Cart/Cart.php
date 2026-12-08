@@ -146,6 +146,7 @@ class Cart extends \Dao\Table
         int $rutacod = 0,
         int $srvcod = 0
     ): array {
+        \Dao\Checkout\Ordenes::expirePendingOrders();
         $sql = "SELECT p.productId, p.productName, p.productDescription, p.productPrice,
                 p.productImgUrl, p.productStock, p.productCapacidad, p.productSalida,
                 p.rutacod, p.srvcod, r.rutaorigen, r.rutadestino, s.srvnom, s.srvdsc
@@ -192,6 +193,7 @@ class Cart extends \Dao\Table
 
     public static function getAvailableStockForOwner(int $productId, bool $isLogged, $ownerId): int
     {
+        \Dao\Checkout\Ordenes::expirePendingOrders();
         $prod = self::obtenerUnRegistro(
             "SELECT p.productStock, p.productStatus,
                     r.rutaest, s.srvest,
@@ -217,8 +219,10 @@ class Cart extends \Dao\Table
 
     public static function getCartItems(bool $isLogged, $ownerId): array
     {
+        \Dao\Checkout\Ordenes::expirePendingOrders();
         if ($isLogged) {
             $sql = "SELECT c.usercod, c.productId, c.crrctd, c.crrprc, c.crrfching,
+                    c.checkout_uuid,
                     TIMESTAMPDIFF(SECOND, c.crrfching, NOW()) AS reservationAge,
                     p.productName, p.productDescription, p.productPrice, p.productImgUrl,
                     p.productStock, p.productCapacidad, p.productSalida, p.productStatus,
@@ -267,11 +271,13 @@ class Cart extends \Dao\Table
             $item["crrprc"] = self::fromCents($unitPriceCents);
             $item["subtotal"] = self::fromCents($subtotalCents);
             $item["reservaVigente"] = $age >= 0 && $age <= $delta;
+            $item["pagoEnCurso"] = $isLogged && !empty($item["checkout_uuid"]);
             $item["salidaDisponible"] = self::isPurchasableProduct($item);
             $item["maxStock"] = $item["salidaDisponible"]
                 ? max(0, (int) $item["productStock"] - ($reservedMap[$pid] ?? 0))
                 : 0;
             $item["puedeComprar"] = $item["reservaVigente"] &&
+                !$item["pagoEnCurso"] &&
                 $item["maxStock"] > 0 &&
                 $qty > 0 &&
                 $qty <= $item["maxStock"];
@@ -326,6 +332,7 @@ class Cart extends \Dao\Table
             return ["ok" => false, "msg" => "La cantidad de libras debe ser mayor que cero."];
         }
 
+        \Dao\Checkout\Ordenes::expirePendingOrders();
         $conn = self::getConn();
         try {
             $conn->beginTransaction();
@@ -337,6 +344,11 @@ class Cart extends \Dao\Table
             }
 
             $existing = self::getCartItemForUpdate($isLogged, $ownerId, $productId, $conn);
+            if ($existing && !empty($existing["checkout_uuid"])) {
+                throw new \UnexpectedValueException(
+                    "Este articulo tiene un pago en curso y no puede modificarse."
+                );
+            }
             $delta = $isLogged
                 ? \Utilities\Cart\CartFns::getAuthTimeDelta()
                 : \Utilities\Cart\CartFns::getUnAuthTimeDelta();
@@ -397,8 +409,11 @@ class Cart extends \Dao\Table
      * Bloquea y revalida todas las reservas antes de iniciar un pago.
      * Devuelve una instantanea coherente; no vuelve a leerla al capturar.
      */
-    public static function getValidatedCartForCheckout(int $userId): array
-    {
+    public static function getValidatedCartForCheckout(
+        int $userId,
+        ?callable $afterValidation = null
+    ): array {
+        \Dao\Checkout\Ordenes::expirePendingOrders();
         $conn = self::getConn();
         try {
             $conn->beginTransaction();
@@ -420,6 +435,11 @@ class Cart extends \Dao\Table
                 if (!$cartRow) {
                     throw new \UnexpectedValueException(
                         "La carretilla cambio durante la validacion. Revisala nuevamente."
+                    );
+                }
+                if (!empty($cartRow["checkout_uuid"])) {
+                    throw new \UnexpectedValueException(
+                        "Ya tienes un pago en curso para esta carretilla. Revisa Mis Ordenes."
                     );
                 }
                 if (!self::isReservationCurrent(
@@ -473,8 +493,12 @@ class Cart extends \Dao\Table
                 $items[] = $item;
             }
 
+            $summary = self::buildSummary($items);
+            if ($afterValidation !== null) {
+                $summary = $afterValidation($summary, $conn);
+            }
             $conn->commit();
-            return self::buildSummary($items);
+            return $summary;
         } catch (\UnexpectedValueException $ex) {
             if ($conn->inTransaction()) {
                 $conn->rollBack();
@@ -528,7 +552,7 @@ class Cart extends \Dao\Table
     ) {
         if ($isLogged) {
             return self::obtenerUnRegistro(
-                "SELECT usercod, productId, crrctd, crrprc, crrfching,
+                "SELECT usercod, productId, crrctd, crrprc, crrfching, checkout_uuid,
                         TIMESTAMPDIFF(SECOND, crrfching, NOW()) AS reservationAge
                  FROM carretilla
                  WHERE usercod = :ownerId AND productId = :productId
@@ -605,11 +629,17 @@ class Cart extends \Dao\Table
         &$conn = null
     ): bool {
         if ($isLogged) {
-            return self::executeNonQuery(
-                "DELETE FROM carretilla WHERE usercod = :ownerId AND productId = :productId",
-                ["ownerId" => (int) $ownerId, "productId" => $productId],
-                $conn
+            $pConn = $conn !== null ? $conn : self::getConn();
+            $stmt = $pConn->prepare(
+                "DELETE FROM carretilla
+                 WHERE usercod = :ownerId AND productId = :productId
+                   AND checkout_uuid IS NULL"
             );
+            $stmt->execute([
+                "ownerId" => (int) $ownerId,
+                "productId" => $productId
+            ]);
+            return $stmt->rowCount() > 0;
         }
         return self::executeNonQuery(
             "DELETE FROM carretillaanom WHERE anoncod = :ownerId AND productId = :productId",
@@ -621,11 +651,18 @@ class Cart extends \Dao\Table
     public static function clearCart(bool $isLogged, $ownerId, &$conn = null): bool
     {
         if ($isLogged) {
-            return self::executeNonQuery(
-                "DELETE FROM carretilla WHERE usercod = :ownerId",
-                ["ownerId" => (int) $ownerId],
-                $conn
+            $pConn = $conn !== null ? $conn : self::getConn();
+            $stmt = $pConn->prepare(
+                "DELETE FROM carretilla WHERE usercod = :ownerId AND checkout_uuid IS NULL"
             );
+            $result = $stmt->execute(["ownerId" => (int) $ownerId]);
+            $locked = self::obtenerUnRegistro(
+                "SELECT COUNT(*) AS total FROM carretilla
+                 WHERE usercod = :ownerId AND checkout_uuid IS NOT NULL",
+                ["ownerId" => (int) $ownerId],
+                $pConn
+            );
+            return $result && (int) $locked["total"] === 0;
         }
         return self::executeNonQuery(
             "DELETE FROM carretillaanom WHERE anoncod = :ownerId",
@@ -641,6 +678,7 @@ class Cart extends \Dao\Table
         }
 
         $notices = [];
+        \Dao\Checkout\Ordenes::expirePendingOrders();
         $conn = self::getConn();
         try {
             $conn->beginTransaction();
@@ -676,6 +714,11 @@ class Cart extends \Dao\Table
                 }
 
                 $target = self::getCartItemForUpdate(true, $usercod, $pid, $conn);
+                if ($target && !empty($target["checkout_uuid"])) {
+                    $notices[] = "No se transfirio " . $productName .
+                        " porque ya tiene un pago en curso.";
+                    continue;
+                }
                 $currentTargetQty = self::isReservationCurrent(
                     $target,
                     \Utilities\Cart\CartFns::getAuthTimeDelta()

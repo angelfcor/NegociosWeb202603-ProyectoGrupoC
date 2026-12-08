@@ -121,20 +121,20 @@ INSERT INTO `servicios` (`srvcod`, `srvnom`, `srvdsc`, `srvest`) VALUES
     (2, 'Carga consolidada', 'Carga comercial consolidada con apoyo en el proceso aduanal.', 'ACT'),
     (3, 'Distribucion nacional', 'Carga puerta a puerta entre ciudades de Honduras.', 'ACT');
 
--- 12 salidas = 3 servicios/rutas x 4 jueves de diciembre 2026.
+-- 12 salidas = 3 servicios/rutas x 4 fechas futuras, generadas al importar.
 -- productStock = libras disponibles; productCapacidad = libras totales; productPrice = USD por libra.
 INSERT INTO `products`
     (`productName`, `productDescription`, `productPrice`, `productImgUrl`, `productStock`, `productCapacidad`, `productSalida`, `rutacod`, `srvcod`, `productStatus`)
 VALUES
-    ('One Box · Miami → San Pedro Sula', 'Salida semanal de One Box.', 2.50, 'public/imgs/hero/1.jpg', 520, 800, '2026-12-03 18:00:00', 1, 1, 'ACT'),
-    ('One Box · Miami → San Pedro Sula', 'Salida semanal de One Box.', 2.50, 'public/imgs/hero/1.jpg', 800, 800, '2026-12-10 18:00:00', 1, 1, 'ACT'),
-    ('One Box · Miami → San Pedro Sula', 'Salida semanal de One Box.', 2.50, 'public/imgs/hero/1.jpg', 800, 800, '2026-12-17 18:00:00', 1, 1, 'ACT'),
-    ('One Box · Miami → San Pedro Sula', 'Salida semanal de One Box.', 2.50, 'public/imgs/hero/1.jpg', 800, 800, '2026-12-24 18:00:00', 1, 1, 'ACT'),
-    ('Carga consolidada · Miami → Tegucigalpa', 'Salida semanal de carga consolidada.', 1.90, 'public/imgs/hero/2.jpg', 0, 2000, '2026-12-03 20:00:00', 2, 2, 'ACT'),
-    ('Carga consolidada · Miami → Tegucigalpa', 'Salida semanal de carga consolidada.', 1.90, 'public/imgs/hero/2.jpg', 1350, 2000, '2026-12-10 20:00:00', 2, 2, 'ACT'),
-    ('Carga consolidada · Miami → Tegucigalpa', 'Salida semanal de carga consolidada.', 1.90, 'public/imgs/hero/2.jpg', 2000, 2000, '2026-12-17 20:00:00', 2, 2, 'ACT'),
-    ('Carga consolidada · Miami → Tegucigalpa', 'Salida semanal de carga consolidada.', 1.90, 'public/imgs/hero/2.jpg', 2000, 2000, '2026-12-24 20:00:00', 2, 2, 'ACT'),
-    ('Distribucion nacional · San Pedro Sula → Tegucigalpa', 'Salida de carga nacional.', 0.85, 'public/imgs/hero/3.jpg', 1100, 1500, '2026-12-03 07:00:00', 3, 3, 'ACT'),
-    ('Distribucion nacional · San Pedro Sula → Tegucigalpa', 'Salida de carga nacional.', 0.85, 'public/imgs/hero/3.jpg', 1500, 1500, '2026-12-10 07:00:00', 3, 3, 'ACT'),
-    ('Distribucion nacional · San Pedro Sula → Tegucigalpa', 'Salida de carga nacional.', 0.85, 'public/imgs/hero/3.jpg', 1500, 1500, '2026-12-17 07:00:00', 3, 3, 'ACT'),
-    ('Distribucion nacional · San Pedro Sula → Tegucigalpa', 'Salida de carga nacional.', 0.85, 'public/imgs/hero/3.jpg', 1500, 1500, '2026-12-24 07:00:00', 3, 3, 'ACT');
+    ('One Box · Miami → San Pedro Sula', 'Salida semanal de One Box.', 2.50, 'public/imgs/hero/1.jpg', 520, 800, DATE_ADD(DATE_ADD(CURDATE(), INTERVAL 7 DAY), INTERVAL 18 HOUR), 1, 1, 'ACT'),
+    ('One Box · Miami → San Pedro Sula', 'Salida semanal de One Box.', 2.50, 'public/imgs/hero/1.jpg', 800, 800, DATE_ADD(DATE_ADD(CURDATE(), INTERVAL 14 DAY), INTERVAL 18 HOUR), 1, 1, 'ACT'),
+    ('One Box · Miami → San Pedro Sula', 'Salida semanal de One Box.', 2.50, 'public/imgs/hero/1.jpg', 800, 800, DATE_ADD(DATE_ADD(CURDATE(), INTERVAL 21 DAY), INTERVAL 18 HOUR), 1, 1, 'ACT'),
+    ('One Box · Miami → San Pedro Sula', 'Salida semanal de One Box.', 2.50, 'public/imgs/hero/1.jpg', 800, 800, DATE_ADD(DATE_ADD(CURDATE(), INTERVAL 28 DAY), INTERVAL 18 HOUR), 1, 1, 'ACT'),
+    ('Carga consolidada · Miami → Tegucigalpa', 'Salida semanal de carga consolidada.', 1.90, 'public/imgs/hero/2.jpg', 0, 2000, DATE_ADD(DATE_ADD(CURDATE(), INTERVAL 7 DAY), INTERVAL 20 HOUR), 2, 2, 'ACT'),
+    ('Carga consolidada · Miami → Tegucigalpa', 'Salida semanal de carga consolidada.', 1.90, 'public/imgs/hero/2.jpg', 1350, 2000, DATE_ADD(DATE_ADD(CURDATE(), INTERVAL 14 DAY), INTERVAL 20 HOUR), 2, 2, 'ACT'),
+    ('Carga consolidada · Miami → Tegucigalpa', 'Salida semanal de carga consolidada.', 1.90, 'public/imgs/hero/2.jpg', 2000, 2000, DATE_ADD(DATE_ADD(CURDATE(), INTERVAL 21 DAY), INTERVAL 20 HOUR), 2, 2, 'ACT'),
+    ('Carga consolidada · Miami → Tegucigalpa', 'Salida semanal de carga consolidada.', 1.90, 'public/imgs/hero/2.jpg', 2000, 2000, DATE_ADD(DATE_ADD(CURDATE(), INTERVAL 28 DAY), INTERVAL 20 HOUR), 2, 2, 'ACT'),
+    ('Distribucion nacional · San Pedro Sula → Tegucigalpa', 'Salida de carga nacional.', 0.85, 'public/imgs/hero/3.jpg', 1100, 1500, DATE_ADD(DATE_ADD(CURDATE(), INTERVAL 7 DAY), INTERVAL 7 HOUR), 3, 3, 'ACT'),
+    ('Distribucion nacional · San Pedro Sula → Tegucigalpa', 'Salida de carga nacional.', 0.85, 'public/imgs/hero/3.jpg', 1500, 1500, DATE_ADD(DATE_ADD(CURDATE(), INTERVAL 14 DAY), INTERVAL 7 HOUR), 3, 3, 'ACT'),
+    ('Distribucion nacional · San Pedro Sula → Tegucigalpa', 'Salida de carga nacional.', 0.85, 'public/imgs/hero/3.jpg', 1500, 1500, DATE_ADD(DATE_ADD(CURDATE(), INTERVAL 21 DAY), INTERVAL 7 HOUR), 3, 3, 'ACT'),
+    ('Distribucion nacional · San Pedro Sula → Tegucigalpa', 'Salida de carga nacional.', 0.85, 'public/imgs/hero/3.jpg', 1500, 1500, DATE_ADD(DATE_ADD(CURDATE(), INTERVAL 28 DAY), INTERVAL 7 HOUR), 3, 3, 'ACT');

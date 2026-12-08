@@ -1,6 +1,6 @@
 <?php
 
-namespace Utilities\Paypal;
+namespace Utilities\PayPal;
 
 class PayPalOrder
 {
@@ -67,36 +67,59 @@ class PayPalOrder
 
     public function addItem($name, $description, $sku, $price, $tax, $quantity, $category)
     {
-        $unitPrice = round((float) $price, 2);
-        $unitTax = round((float) $tax, 2);
-        $qty = max(1, (int) $quantity);
+        $qty = (int) $quantity;
+        $unitPriceCents = $this->toCents($price);
+        $unitTaxCents = $this->toCents($tax);
+        if ($qty <= 0 || $unitPriceCents < 0 || $unitTaxCents < 0) {
+            throw new \InvalidArgumentException("Cantidad, precio o impuesto invalido.");
+        }
 
         $newItem = $this->_itemTemplate;
         $newItem["name"] = mb_substr((string) $name, 0, 127);
         $newItem["description"] = mb_substr((string) $description, 0, 127);
         $newItem["sku"] = mb_substr((string) $sku, 0, 127);
-        $newItem["unit_amount"]["value"] = number_format($unitPrice, 2, ".", "");
-        $newItem["tax"]["value"] = number_format($unitTax, 2, ".", "");
+        $newItem["unit_amount"]["value"] = $this->fromCents($unitPriceCents);
+        $newItem["tax"]["value"] = $this->fromCents($unitTaxCents);
         $newItem["quantity"] = (string) $qty;
         $newItem["category"] = $category;
 
-        $this->addToBody($newItem);
+        $this->addToBody($newItem, $unitPriceCents, $unitTaxCents);
     }
 
-    private function addToBody($newItem)
+    private function addToBody($newItem, int $unitPriceCents, int $unitTaxCents)
     {
-        $itemTotal = (float) $this->_body["purchase_units"][0]["amount"]["breakdown"]["item_total"]["value"];
-        $taxTotal = (float) $this->_body["purchase_units"][0]["amount"]["breakdown"]["tax_total"]["value"];
+        $amounts = &$this->_body["purchase_units"][0]["amount"]["breakdown"];
+        $itemTotalCents = $this->toCents($amounts["item_total"]["value"]);
+        $taxTotalCents = $this->toCents($amounts["tax_total"]["value"]);
 
         $this->_body["purchase_units"][0]["items"][] = $newItem;
         $qty = (int) $newItem["quantity"];
-        $itemTotal = round($itemTotal + ((float) $newItem["unit_amount"]["value"] * $qty), 2);
-        $taxTotal = round($taxTotal + ((float) $newItem["tax"]["value"] * $qty), 2);
-        $total = round($itemTotal + $taxTotal, 2);
+        $itemTotalCents += $unitPriceCents * $qty;
+        $taxTotalCents += $unitTaxCents * $qty;
+        $totalCents = $itemTotalCents + $taxTotalCents;
 
-        $this->_body["purchase_units"][0]["amount"]["breakdown"]["item_total"]["value"] = number_format($itemTotal, 2, ".", "");
-        $this->_body["purchase_units"][0]["amount"]["breakdown"]["tax_total"]["value"] = number_format($taxTotal, 2, ".", "");
-        $this->_body["purchase_units"][0]["amount"]["value"] = number_format($total, 2, ".", "");
+        $amounts["item_total"]["value"] = $this->fromCents($itemTotalCents);
+        $amounts["tax_total"]["value"] = $this->fromCents($taxTotalCents);
+        $this->_body["purchase_units"][0]["amount"]["value"] = $this->fromCents($totalCents);
+    }
+
+    private function toCents($amount): int
+    {
+        return (int) round(((float) $amount) * 100);
+    }
+
+    private function fromCents(int $amount): string
+    {
+        return number_format($amount / 100, 2, ".", "");
+    }
+
+    public function setCustomId($customId): void
+    {
+        $this->_body["purchase_units"][0]["custom_id"] = mb_substr(
+            (string) $customId,
+            0,
+            127
+        );
     }
 
     public function __construct($referenceID, $cancel_url, $return_url)
