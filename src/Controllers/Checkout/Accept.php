@@ -90,6 +90,11 @@ class Accept extends PublicController
                 throw new \UnexpectedValueException("Esta orden ya no esta activa para pagar.");
             }
 
+            DaoOrdenes::associatePayPalOrder(
+                (int) $orden["ordencod"],
+                $userId,
+                $token
+            );
             $payPalRestApi = new PayPalRestApi(
                 (string) Context::getContextByKey("PAYPAL_CLIENT_ID"),
                 (string) Context::getContextByKey("PAYPAL_CLIENT_SECRET"),
@@ -132,6 +137,13 @@ class Accept extends PublicController
                 $capture["rawJson"]
             );
             $needsReconciliation = false;
+            \Dao\Security\Bitacora::log(
+                "Checkout_Accept",
+                "Pago confirmado",
+                "Orden local #" . $ordencod . "; captura " . $capture["captureId"],
+                "PAY",
+                $userId
+            );
             unset($_SESSION["paypal_checkout"], $_SESSION["orderid"]);
 
             $orden = DaoOrdenes::getOrdenConDetalle($ordencod, $userId);
@@ -156,6 +168,13 @@ class Accept extends PublicController
                 } catch (\Throwable $stateException) {
                     error_log($stateException->getMessage());
                 }
+                \Dao\Security\Bitacora::log(
+                    "Checkout_Accept",
+                    "Orden en conciliacion",
+                    "Orden local #" . $orden["ordencod"],
+                    "PAY",
+                    $userId
+                );
                 $dataview["error"] = Html::esc(
                     "PayPal confirmo el pago o su estado quedo por verificar. " .
                     "La orden quedo en conciliacion; no inicies otro pago y revisa Mis Ordenes."

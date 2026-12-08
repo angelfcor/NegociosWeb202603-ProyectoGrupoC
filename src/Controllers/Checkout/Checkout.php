@@ -85,6 +85,13 @@ class Checkout extends PublicController
                     }
 
                     DaoOrdenes::markPayPalCreated($ordencod, $userId, (string) $response->id);
+                    \Dao\Security\Bitacora::log(
+                        "Checkout_Checkout",
+                        "Orden PayPal creada",
+                        "Orden local #" . $ordencod,
+                        "PAY",
+                        $userId
+                    );
                     $_SESSION["paypal_checkout"] = [
                         "ordencod" => $ordencod,
                         "checkout_uuid" => $checkoutUuid,

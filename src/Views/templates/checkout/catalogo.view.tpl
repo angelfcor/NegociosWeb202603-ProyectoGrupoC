@@ -34,7 +34,7 @@
 {{endif hasError}}
 
 <section class="grid my-2">
-  <form class="col-12" action="index.php" method="get">
+  <form class="col-12 encaex-filtros" action="index.php" method="get">
     <input type="hidden" name="page" value="Checkout_Catalogo" />
     <div class="row align-center">
       <div class="col-12 col-m-4">
@@ -59,7 +59,7 @@
           {{endfor servicios}}
         </select>
       </div>
-      <div class="col-12 col-m-2 right">
+      <div class="col-12 col-m-2 right encaex-filtros-acciones">
         <button type="submit">Filtrar</button>
       </div>
     </div>

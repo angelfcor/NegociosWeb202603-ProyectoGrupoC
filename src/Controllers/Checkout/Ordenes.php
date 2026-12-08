@@ -85,6 +85,13 @@ class Ordenes extends PublicController
             "selectedPaypalOrderId" => $detalleOrden["paypal_order_id"] ?? "",
             "selectedPaypalCaptureId" => $detalleOrden["paypal_capture_id"] ?? "",
             "selectedPaypalPayerEmail" => $detalleOrden["paypal_payer_email"] ?? "",
+            "selectedCanVerify" => !empty($detalleOrden) &&
+                in_array($ordenFull["ordenest"], ["PAYPAL_CREADO", "EN_CONCILIACION"], true) &&
+                !empty($ordenFull["paypal_order_id"]),
+            "selectedVerifyUrl" => !empty($detalleOrden) && !empty($ordenFull["paypal_order_id"])
+                ? Html::esc("index.php?page=Checkout_Accept&ordencod=" . $ordenFull["ordencod"] .
+                    "&token=" . urlencode($ordenFull["paypal_order_id"]))
+                : "",
             "detalleItems" => $detalleOrden["detalle"] ?? []
         ];
 

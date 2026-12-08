@@ -94,6 +94,13 @@ class Login extends \Controllers\PublicController
                             }
                         }
 
+                        \Dao\Security\Bitacora::log(
+                            "Sec_Login",
+                            "Inicio de sesion exitoso",
+                            "Autenticacion de cliente o administrador",
+                            "SEC",
+                            (int) $dbUser["usercod"]
+                        );
                         \Utilities\Site::redirectTo(
                             $this->redirto !== "" ? $this->redirto : "index.php"
                         );

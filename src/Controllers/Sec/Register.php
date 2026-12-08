@@ -70,7 +70,14 @@ class Register extends PublicController
                         $this->txtPswd,
                         $this->txtName
                     )) {
-
+                        $registeredUser = \Dao\Security\Security::getUsuarioByEmail($this->txtEmail);
+                        \Dao\Security\Bitacora::log(
+                            "Sec_Register",
+                            "Registro de cliente",
+                            "Cuenta creada con rol cliente",
+                            "SEC",
+                            $registeredUser ? (int) $registeredUser["usercod"] : null
+                        );
                         Site::redirectToWithMsg(
                             "index.php?page=Sec_Login",
                             "¡Usuario Registrado Satisfactoriamente!"

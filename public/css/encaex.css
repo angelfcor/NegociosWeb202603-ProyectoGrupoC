@@ -170,12 +170,12 @@ button:hover, a.btn:hover {
     color: var(--encaex-azul);
     box-shadow: 0 3px 10px rgba(15, 42, 77, .25);
 }
-button.primary {
+button.primary, a.btn.primary {
     background-color: var(--encaex-ambar);
     border-color: var(--encaex-ambar);
     color: var(--encaex-azul);
 }
-button.primary:hover {
+button.primary:hover, a.btn.primary:hover {
     background-color: var(--encaex-azul);
     border-color: var(--encaex-azul);
     color: var(--encaex-blanco);
@@ -275,6 +275,54 @@ input:focus, textarea:focus, select:focus {
     border-color: var(--encaex-azul);
 }
 input:autofill, textarea:autofill, select:autofill { background-color: var(--encaex-blanco) !important; }
+input.width-full, select.width-full, textarea.width-full { width: 100%; }
+
+/* Separacion consistente entre campos, filtros y acciones. */
+.encaex-auth-cuerpo > .row,
+.encaex-form-cuerpo form > .row {
+    margin-bottom: 1rem;
+}
+.encaex-auth-cuerpo > .row:last-child,
+.encaex-form-cuerpo form > .row:last-child {
+    margin-bottom: 0;
+}
+.encaex-auth-cuerpo label,
+.encaex-form-cuerpo label {
+    margin-bottom: .35rem;
+}
+.encaex-auth-cuerpo input,
+.encaex-form-cuerpo input,
+.encaex-form-cuerpo select,
+.encaex-form-cuerpo textarea {
+    min-height: 2.75rem;
+}
+.encaex-form-cuerpo textarea {
+    min-height: 7rem;
+    resize: vertical;
+}
+.encaex-auth-cuerpo .right,
+.encaex-form-cuerpo .flex-end {
+    gap: .65rem;
+}
+.encaex-filtros input,
+.encaex-filtros select,
+.encaex-filtros textarea {
+    margin-bottom: .5rem;
+}
+.encaex-filtros-acciones {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+}
+@media (min-width: 768px) {
+    .encaex-auth-cuerpo label,
+    .encaex-form-cuerpo label {
+        margin-bottom: 0;
+    }
+    .encaex-filtros-acciones {
+        padding-bottom: .5rem;
+    }
+}
 
 .encaex-filtros {
     background-color: var(--encaex-blanco);

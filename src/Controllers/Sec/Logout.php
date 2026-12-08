@@ -19,6 +19,14 @@ class Logout extends \Controllers\PublicController
             return;
         }
 
+        $userId = (int) \Utilities\Security::getUserId();
+        \Dao\Security\Bitacora::log(
+            "Sec_Logout",
+            "Cierre de sesion",
+            "Cierre voluntario de sesion",
+            "SEC",
+            $userId > 0 ? $userId : null
+        );
         \Utilities\Security::logout();
         \Utilities\Site::redirectTo("index.php");
     }

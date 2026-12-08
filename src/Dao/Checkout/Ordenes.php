@@ -132,6 +132,33 @@ class Ordenes extends Table
         return $summary;
     }
 
+    public static function associatePayPalOrder(
+        int $ordencod,
+        int $usercod,
+        string $paypalOrderId
+    ): void {
+        $conn = self::getConn();
+        $stmt = $conn->prepare(
+            "UPDATE ordenes SET paypal_order_id = :paypalOrderId
+             WHERE ordencod = :ordencod AND usercod = :usercod
+               AND (paypal_order_id IS NULL OR paypal_order_id = :sameOrderId)"
+        );
+        $stmt->execute([
+            "paypalOrderId" => $paypalOrderId,
+            "sameOrderId" => $paypalOrderId,
+            "ordencod" => $ordencod,
+            "usercod" => $usercod
+        ]);
+        $actual = self::obtenerUnRegistro(
+            "SELECT paypal_order_id FROM ordenes
+             WHERE ordencod = :ordencod AND usercod = :usercod",
+            ["ordencod" => $ordencod, "usercod" => $usercod]
+        );
+        if (!$actual || ($actual["paypal_order_id"] ?? "") !== $paypalOrderId) {
+            throw new \UnexpectedValueException("La orden PayPal no coincide con la orden local.");
+        }
+    }
+
     public static function markPayPalCreated(
         int $ordencod,
         int $usercod,
@@ -224,23 +251,40 @@ class Ordenes extends Table
         string $rawJson,
         string $message
     ): void {
-        self::executeNonQuery(
-            "UPDATE ordenes
-             SET ordenest = 'EN_CONCILIACION',
-                 paypal_capture_id = :captureId,
-                 paypal_raw = :rawJson,
-                 conciliacion_msg = :message,
-                 expires_at = NULL
-             WHERE ordencod = :ordencod AND usercod = :usercod
-               AND ordenest <> 'PAGADO'",
-            [
-                "captureId" => $captureId !== "" ? $captureId : null,
-                "rawJson" => $rawJson,
-                "message" => mb_substr($message, 0, 255),
-                "ordencod" => $ordencod,
-                "usercod" => $usercod
-            ]
-        );
+        $params = [
+            "captureId" => $captureId !== "" ? $captureId : null,
+            "rawJson" => $rawJson,
+            "message" => mb_substr($message, 0, 255),
+            "ordencod" => $ordencod,
+            "usercod" => $usercod
+        ];
+        try {
+            self::executeNonQuery(
+                "UPDATE ordenes
+                 SET ordenest = 'EN_CONCILIACION',
+                     paypal_capture_id = :captureId,
+                     paypal_raw = :rawJson,
+                     conciliacion_msg = :message,
+                     expires_at = NULL
+                 WHERE ordencod = :ordencod AND usercod = :usercod
+                   AND ordenest <> 'PAGADO'",
+                $params
+            );
+        } catch (\Throwable $ex) {
+            error_log($ex->getMessage());
+            $params["captureId"] = null;
+            self::executeNonQuery(
+                "UPDATE ordenes
+                 SET ordenest = 'EN_CONCILIACION',
+                     paypal_capture_id = :captureId,
+                     paypal_raw = :rawJson,
+                     conciliacion_msg = :message,
+                     expires_at = NULL
+                 WHERE ordencod = :ordencod AND usercod = :usercod
+                   AND ordenest <> 'PAGADO'",
+                $params
+            );
+        }
     }
 
     public static function expirePendingOrders(): void

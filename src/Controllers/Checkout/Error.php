@@ -41,6 +41,13 @@ class Error extends PublicController
                 if (in_array($orden["ordenest"], ["PAGADO", "EN_CONCILIACION"], true)) {
                     $mensaje = "Esta orden tiene un pago confirmado o pendiente de conciliacion. Revisa su detalle en Mis Ordenes.";
                 } elseif (DaoOrdenes::markCancelled((int) $orden["ordencod"], $userId)) {
+                    \Dao\Security\Bitacora::log(
+                        "Checkout_Error",
+                        "Pago cancelado",
+                        "Orden local #" . $orden["ordencod"],
+                        "PAY",
+                        $userId
+                    );
                     unset($_SESSION["paypal_checkout"], $_SESSION["orderid"]);
                     $mensaje = "Cancelaste el proceso en PayPal. La orden quedo cancelada y tu carretilla fue liberada sin un pago confirmado.";
                 }

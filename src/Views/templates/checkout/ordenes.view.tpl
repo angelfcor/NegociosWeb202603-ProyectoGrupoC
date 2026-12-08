@@ -23,6 +23,9 @@
     <strong>Capture ID:</strong> {{selectedPaypalCaptureId}} &middot;
     <strong>Pagador:</strong> {{selectedPaypalPayerEmail}}
   </p>
+  {{if selectedCanVerify}}
+  <a class="btn primary" href="{{selectedVerifyUrl}}">Verificar estado del pago</a>
+  {{endif selectedCanVerify}}
   <div class="WWList my-2">
     <table>
       <thead>
