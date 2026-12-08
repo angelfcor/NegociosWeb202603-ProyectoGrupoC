@@ -1,3 +1,9 @@
+{{if hasMensaje}}
+<section class="encaex-aviso">
+  <p>{{mensaje}}</p>
+</section>
+{{endif hasMensaje}}
+
 <section class="encaex-portada">
   <div class="grid align-center">
     <div class="col-12 col-m-8">

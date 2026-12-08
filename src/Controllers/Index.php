@@ -41,6 +41,8 @@ class Index extends PublicController
             "totalAmount" => "0.00"
         ];
 
+        $transferNotice = CartFns::consumeTransferNotice();
+
         $viewData = [
             "destacadas" => $destacadas,
             "hasDestacadas" => count($destacadas) > 0,
@@ -48,7 +50,9 @@ class Index extends PublicController
             "cartCount" => $cartSummary["totalItems"],
             "cartLibras" => $cartSummary["totalLibras"],
             "cartTotal" => $cartSummary["totalAmount"],
-            "isLogged" => $isLogged
+            "isLogged" => $isLogged,
+            "mensaje" => Html::esc($transferNotice),
+            "hasMensaje" => $transferNotice !== ""
         ];
 
         \Views\Renderer::render("index", $viewData);

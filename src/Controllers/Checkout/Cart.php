@@ -32,12 +32,20 @@ class Cart extends PublicController
                 $productId = intval($_POST["productId"] ?? 0);
 
                 if ($action === "update") {
-                    $cantidad = intval($_POST["cantidad"] ?? 0);
-                    $res = DaoCart::addOrUpdateItem($isLogged, $ownerId, $productId, $cantidad, true);
-                    if ($res["ok"]) {
-                        $this->mensaje = $res["msg"];
+                    $cantidad = filter_var(
+                        $_POST["cantidad"] ?? null,
+                        FILTER_VALIDATE_INT,
+                        ["options" => ["min_range" => 0, "max_range" => 100000]]
+                    );
+                    if ($cantidad === false) {
+                        $this->error = "Ingresa una cantidad entera de libras valida.";
                     } else {
-                        $this->error = $res["msg"];
+                        $res = DaoCart::addOrUpdateItem($isLogged, $ownerId, $productId, $cantidad, true);
+                        if ($res["ok"]) {
+                            $this->mensaje = $res["msg"];
+                        } else {
+                            $this->error = $res["msg"];
+                        }
                     }
                 } elseif ($action === "remove") {
                     DaoCart::removeItem($isLogged, $ownerId, $productId);
@@ -56,7 +64,7 @@ class Cart extends PublicController
             $item["productSalidaFmt"] = $item["productSalida"]
                 ? date("d/m/Y H:i", strtotime($item["productSalida"]))
                 : "Por confirmar";
-            $item["disponibleAhora"] = intval($item["maxStock"]) > 0 && $item["productStatus"] === "ACT";
+            $item["disponibleAhora"] = !empty($item["puedeComprar"]);
         }
         unset($item);
 
@@ -67,12 +75,18 @@ class Cart extends PublicController
             "srvnom"
         ]);
 
+        $transferNotice = CartFns::consumeTransferNotice();
+        if ($transferNotice !== "") {
+            $this->mensaje = trim($this->mensaje . " " . $transferNotice);
+        }
+
         $viewData = [
             "items" => $items,
             "hasItems" => count($items) > 0,
             "totalItems" => $summary["totalItems"],
             "totalLibras" => $summary["totalLibras"],
             "totalAmount" => $summary["totalAmount"],
+            "canCheckout" => count($items) > 0 && !$summary["hasBlockingItems"],
             "isLogged" => $isLogged,
             "mensaje" => Html::esc($this->mensaje),
             "hasMensaje" => $this->mensaje !== "",

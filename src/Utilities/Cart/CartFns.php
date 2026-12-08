@@ -16,6 +16,16 @@ class CartFns
         // No puede ser mayor a 34 días
     }
 
+    public static function consumeTransferNotice(): string
+    {
+        \Utilities\Security::startSession();
+        $notice = isset($_SESSION["cart_transfer_notice"])
+            ? (string) $_SESSION["cart_transfer_notice"]
+            : "";
+        unset($_SESSION["cart_transfer_notice"]);
+        return $notice;
+    }
+
     public static function getAnonCartId(bool $createIfMissing = true): string
     {
         \Utilities\Security::startSession();

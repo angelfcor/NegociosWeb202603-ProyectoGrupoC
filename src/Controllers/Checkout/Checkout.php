@@ -50,6 +50,8 @@ class Checkout extends PublicController
 
                 if ($stockOk) {
                     try {
+                        $summary = DaoCart::getValidatedCartForCheckout($userId);
+                        $items = $summary["items"];
                         $baseUrl = $this->getBaseUrl();
                         $cancelUrl = $baseUrl . "/index.php?page=Checkout_Error&reason=cancelled";
                         $returnUrl = $baseUrl . "/index.php?page=Checkout_Accept";

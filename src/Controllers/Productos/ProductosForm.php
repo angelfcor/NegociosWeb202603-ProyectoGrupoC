@@ -46,7 +46,11 @@ class ProductosForm extends PrivateController
             $this->getPostBody();
 
             if ($this->validatePostBody()) {
-                $this->processPostBody();
+                try {
+                    $this->processPostBody();
+                } catch (\UnexpectedValueException $ex) {
+                    $this->error = $ex->getMessage();
+                }
             }
         }
 
@@ -182,6 +186,13 @@ class ProductosForm extends PrivateController
             strtotime($this->productSalida) === false
         ) {
             $this->error = "Debe ingresar una fecha de salida valida";
+            return false;
+        }
+        if (
+            $this->productStatus === "ACT" &&
+            strtotime($this->productSalida) <= time()
+        ) {
+            $this->error = "Una salida activa debe tener una fecha futura";
             return false;
         }
 

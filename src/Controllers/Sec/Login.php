@@ -85,7 +85,13 @@ class Login extends \Controllers\PublicController
                         );
 
                         if ($anonCartId !== "" && CheckoutAccess::puedeReservar()) {
-                            DaoCart::transferAnonToUser($anonCartId, (int) $dbUser["usercod"]);
+                            $transferNotices = DaoCart::transferAnonToUser(
+                                $anonCartId,
+                                (int) $dbUser["usercod"]
+                            );
+                            if (count($transferNotices) > 0) {
+                                $_SESSION["cart_transfer_notice"] = implode(" ", $transferNotices);
+                            }
                         }
 
                         \Utilities\Site::redirectTo(

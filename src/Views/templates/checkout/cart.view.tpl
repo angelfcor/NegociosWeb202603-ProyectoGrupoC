@@ -40,7 +40,15 @@
     <tbody>
       {{foreach items}}
       <tr>
-        <td><strong>{{productName}}</strong></td>
+        <td>
+          <strong>{{productName}}</strong>
+          {{ifnot salidaDisponible}}
+          <br><span class="error">Salida vencida o inactiva; debes eliminarla.</span>
+          {{endifnot salidaDisponible}}
+          {{ifnot reservaVigente}}
+          <br><span class="error">La reserva expiró; actualiza la cantidad para volver a validarla.</span>
+          {{endifnot reservaVigente}}
+        </td>
         <td>{{rutaorigen}} &rarr; {{rutadestino}}</td>
         <td>{{srvnom}}</td>
         <td>{{productSalidaFmt}}</td>
@@ -81,11 +89,14 @@
         <input type="hidden" name="action" value="clear" />
         <button type="submit">Vaciar Carretilla</button>
       </form>
+      {{if canCheckout}}
       <a href="index.php?page=Checkout_Checkout" class="mx-2">
-        <button type="button" class="primary">
-          <i class="fab fa-paypal"></i>&nbsp;Proceder al Pago con PayPal
-        </button>
+        <button type="button" class="primary">Proceder al Pago con PayPal</button>
       </a>
+      {{endif canCheckout}}
+      {{ifnot canCheckout}}
+      <p class="error mx-2">Revisa las reservas vencidas, salidas inactivas o cantidades antes de pagar.</p>
+      {{endifnot canCheckout}}
     </div>
   </div>
 </section>

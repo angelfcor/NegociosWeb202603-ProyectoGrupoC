@@ -32,12 +32,20 @@ class Catalogo extends PublicController
                 $this->error = "Token de seguridad invalido. Intenta de nuevo.";
             } else {
                 $productId = intval($_POST["productId"] ?? 0);
-                $cantidad = intval($_POST["cantidad"] ?? 0);
-                $res = DaoCart::addOrUpdateItem($isLogged, $ownerId, $productId, $cantidad, false);
-                if ($res["ok"]) {
-                    $this->mensaje = $res["msg"];
+                $cantidad = filter_var(
+                    $_POST["cantidad"] ?? null,
+                    FILTER_VALIDATE_INT,
+                    ["options" => ["min_range" => 1, "max_range" => 100000]]
+                );
+                if ($cantidad === false) {
+                    $this->error = "Ingresa una cantidad entera de libras valida.";
                 } else {
-                    $this->error = $res["msg"];
+                    $res = DaoCart::addOrUpdateItem($isLogged, $ownerId, $productId, $cantidad, false);
+                    if ($res["ok"]) {
+                        $this->mensaje = $res["msg"];
+                    } else {
+                        $this->error = $res["msg"];
+                    }
                 }
             }
         }
@@ -87,6 +95,11 @@ class Catalogo extends PublicController
             $s["selected"] = intval($s["srvcod"]) === $this->srvcod;
         }
         unset($s);
+
+        $transferNotice = CartFns::consumeTransferNotice();
+        if ($transferNotice !== "") {
+            $this->mensaje = trim($this->mensaje . " " . $transferNotice);
+        }
 
         $viewData = [
             "partialName" => Html::esc($this->partialName),

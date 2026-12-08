@@ -163,22 +163,80 @@ class Productos extends Table
         string $productStatus,
         int $productId
     ) {
-        return self::executeNonQuery(
-            PRODUCTOS_UPDATE,
-            [
-                "productName" => $productName,
-                "productDescription" => $productDescription,
-                "productPrice" => $productPrice,
-                "productImgUrl" => $productImgUrl,
-                "productStock" => $productStock,
-                "productCapacidad" => $productCapacidad,
-                "productSalida" => $productSalida,
-                "rutacod" => $rutacod,
-                "srvcod" => $srvcod,
-                "productStatus" => $productStatus,
-                "productId" => $productId
-            ]
-        );
+        $conn = self::getConn();
+        try {
+            $conn->beginTransaction();
+            $exists = self::obtenerUnRegistro(
+                "SELECT productId FROM products WHERE productId = :productId FOR UPDATE",
+                ["productId" => $productId],
+                $conn
+            );
+            if (!$exists) {
+                throw new \UnexpectedValueException("La salida no existe.");
+            }
+
+            $usage = self::obtenerUnRegistro(
+                "SELECT
+                    (SELECT COALESCE(SUM(d.cantidad), 0)
+                     FROM ordenes_detalle d WHERE d.productId = :soldProductId) AS sold,
+                    (SELECT COALESCE(SUM(c.crrctd), 0)
+                     FROM carretilla c
+                     WHERE c.productId = :authProductId
+                       AND c.crrfching <= NOW()
+                       AND TIMESTAMPDIFF(SECOND, c.crrfching, NOW()) <= :authDelta) AS reservedAuth,
+                    (SELECT COALESCE(SUM(a.crrctd), 0)
+                     FROM carretillaanom a
+                     WHERE a.productId = :anonProductId
+                       AND a.crrfching <= NOW()
+                       AND TIMESTAMPDIFF(SECOND, a.crrfching, NOW()) <= :anonDelta) AS reservedAnon",
+                [
+                    "soldProductId" => $productId,
+                    "authProductId" => $productId,
+                    "anonProductId" => $productId,
+                    "authDelta" => \Utilities\Cart\CartFns::getAuthTimeDelta(),
+                    "anonDelta" => \Utilities\Cart\CartFns::getUnAuthTimeDelta()
+                ],
+                $conn
+            );
+            $reserved = (int) $usage["reservedAuth"] + (int) $usage["reservedAnon"];
+            $sold = (int) $usage["sold"];
+            if ($productStock < $reserved) {
+                throw new \UnexpectedValueException(
+                    "El disponible no puede ser menor que las " . $reserved .
+                    " lb actualmente reservadas."
+                );
+            }
+            if ($productCapacidad < ($sold + $productStock)) {
+                throw new \UnexpectedValueException(
+                    "La capacidad no puede ser menor que las libras vendidas mas el disponible."
+                );
+            }
+
+            $result = self::executeNonQuery(
+                PRODUCTOS_UPDATE,
+                [
+                    "productName" => $productName,
+                    "productDescription" => $productDescription,
+                    "productPrice" => $productPrice,
+                    "productImgUrl" => $productImgUrl,
+                    "productStock" => $productStock,
+                    "productCapacidad" => $productCapacidad,
+                    "productSalida" => $productSalida,
+                    "rutacod" => $rutacod,
+                    "srvcod" => $srvcod,
+                    "productStatus" => $productStatus,
+                    "productId" => $productId
+                ],
+                $conn
+            );
+            $conn->commit();
+            return $result;
+        } catch (\Throwable $ex) {
+            if ($conn->inTransaction()) {
+                $conn->rollBack();
+            }
+            throw $ex;
+        }
     }
 
     public static function delete(int $productId)
