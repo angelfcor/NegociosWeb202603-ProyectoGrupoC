@@ -1,5 +1,4 @@
-Options -Indexes
-
+# Protege configuracion, codigo fuente y entregables que no deben servirse por HTTP.
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteRule "(^|/)\." - [F,L]
@@ -7,5 +6,11 @@ Options -Indexes
 </IfModule>
 
 <FilesMatch "(?:\.env|\.sql|\.tpl|\.log|\.lock|composer\.json)$">
-    Require all denied
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order Allow,Deny
+        Deny from all
+    </IfModule>
 </FilesMatch>

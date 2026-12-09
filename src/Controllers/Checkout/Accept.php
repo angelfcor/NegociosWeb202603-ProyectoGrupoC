@@ -128,6 +128,9 @@ class Accept extends PublicController
                 $needsReconciliation = true;
             }
 
+            // La respuesta de /capture puede omitir custom_id, amount o items.
+            // Se vuelve a consultar la orden completa antes de validar y persistir.
+            $paypalResult = $payPalRestApi->getOrder($token);
             $capture = DaoOrdenes::validatePayPalCapture($paypalResult, $orden);
             $ordencod = DaoOrdenes::finalizarPago(
                 (int) $orden["ordencod"],
