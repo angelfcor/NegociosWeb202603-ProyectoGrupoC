@@ -434,3 +434,164 @@ input[readonly], select[disabled], textarea[readonly] {
     padding: 1rem 1.25rem;
 }
 .encaex-aviso h1 { margin: 0; font-size: 1.3rem; }
+
+/* Identificadores extensos sin espacios (PayPal, captures, etc.). */
+.encaex-identificador {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Dispositivos pequenos ---------- */
+@media (max-width: 767px) {
+    main {
+        max-width: 100%;
+        padding: 1rem .75rem 2rem;
+    }
+    header h1 { font-size: 1.15rem; }
+    form, input, select, textarea { max-width: 100%; }
+    .grid [class*="col-"] { min-width: 0; }
+
+    .encaex-portada,
+    .encaex-form-cuerpo {
+        padding: 1rem;
+    }
+    .encaex-portada h1 { font-size: 1.55rem; }
+    .encaex-portada-acciones { justify-content: stretch; }
+    .encaex-portada-acciones .btn { width: 100%; }
+
+    .encaex-auth .encaex-auth-cabecera,
+    .encaex-form-titulo {
+        padding: 1rem;
+    }
+    .encaex-auth .encaex-auth-cuerpo { padding: 1rem !important; }
+    .encaex-auth-cuerpo .right,
+    .encaex-form-cuerpo .flex-end {
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+    }
+    .encaex-auth-cuerpo .right .mx-3 {
+        margin-right: 0 !important;
+        margin-left: 0 !important;
+    }
+    .encaex-auth-cuerpo .right button,
+    .encaex-auth-cuerpo .right .link,
+    .encaex-form-cuerpo .flex-end button {
+        width: 100%;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .encaex-filtros { padding: .75rem; }
+    .encaex-filtros .flex { display: block; }
+    .encaex-filtros .col-8,
+    .encaex-filtros .col-4,
+    .encaex-filtros .col-3,
+    .encaex-filtros .col-9 {
+        flex-basis: 100%;
+        width: 100%;
+        max-width: 100%;
+        padding-right: 0;
+        padding-left: 0;
+    }
+    .encaex-filtros label {
+        display: block;
+        margin: .25rem 0 .35rem;
+    }
+    .encaex-filtros input,
+    .encaex-filtros select,
+    .encaex-filtros textarea {
+        width: 100%;
+        margin-bottom: .75rem;
+    }
+    .encaex-filtros .align-end {
+        justify-content: flex-start;
+        text-align: left;
+    }
+    .encaex-filtros-acciones {
+        display: block;
+        padding-bottom: 0;
+    }
+    .encaex-filtros-acciones button {
+        width: 100%;
+        min-height: 44px;
+    }
+
+    /* La tabla se desplaza dentro de su seccion, no toda la pagina. */
+    .WWList {
+        max-width: 100%;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
+    }
+    .WWList::before {
+        content: "Desliza la tabla para ver todas las columnas →";
+        position: sticky;
+        left: 0;
+        display: block;
+        width: max-content;
+        max-width: 100%;
+        padding: .35rem .5rem;
+        background-color: var(--encaex-ambar-claro);
+        color: var(--encaex-azul);
+        font-size: .75rem;
+    }
+    .WWList table {
+        width: 100%;
+        min-width: 720px;
+    }
+    .WWList table thead th,
+    .WWList table tbody td {
+        padding: .55rem .6rem;
+    }
+    .WWList form.flex {
+        flex-wrap: wrap;
+        gap: .5rem;
+    }
+    .WWList form.flex .mx-2 {
+        margin-right: 0 !important;
+        margin-left: 0 !important;
+    }
+    .WWList form.flex button { min-height: 44px; }
+    .encaex-cantidad {
+        flex: 0 0 72px;
+        width: 72px;
+    }
+
+    .depth-1 .right,
+    .depth-1 .flex-end {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: .6rem;
+    }
+    .depth-1 .right > a,
+    .depth-1 .flex-end > a {
+        display: block;
+        max-width: 100%;
+    }
+    .depth-1 .right > a > button,
+    .depth-1 .flex-end > a > button {
+        max-width: 100%;
+        white-space: normal;
+    }
+    .depth-1 .flex-end > form { margin: 0 !important; }
+
+    .pagination { padding: .65rem; }
+    .pagination .pag-info { flex-basis: 100%; }
+    p.encaex-identificador { display: block; }
+}
+
+@media (max-width: 480px) {
+    main {
+        padding-right: .5rem;
+        padding-left: .5rem;
+    }
+    h1 { font-size: 1.35rem; }
+    .encaex-portada h1 { font-size: 1.45rem; }
+    .encaex-portada,
+    .encaex-form-cuerpo,
+    .encaex-filtros {
+        padding: .85rem;
+    }
+    .WWList table { min-width: 680px; }
+}

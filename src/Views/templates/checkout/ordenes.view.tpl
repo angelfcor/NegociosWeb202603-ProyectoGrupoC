@@ -18,7 +18,7 @@
     <strong>Estado:</strong> {{selectedOrdenEst}} &middot;
     <strong>Total:</strong> ${{selectedOrdenTotal}} {{selectedOrdenMoneda}}
   </p>
-  <p>
+  <p class="encaex-identificador">
     <strong>PayPal Order ID:</strong> {{selectedPaypalOrderId}} &middot;
     <strong>Capture ID:</strong> {{selectedPaypalCaptureId}} &middot;
     <strong>Pagador:</strong> {{selectedPaypalPayerEmail}}
@@ -81,7 +81,7 @@
         <td class="center">{{total_libras}} lb</td>
         <td><strong>${{ordentotalFmt}} {{ordenmoneda}}</strong></td>
         <td class="center">{{ordenest}}</td>
-        <td>{{paypal_order_id}}</td>
+        <td class="encaex-identificador">{{paypal_order_id}}</td>
         <td class="center">
           <a class="link" href="index.php?page=Checkout_Ordenes&ordencod={{ordencod}}">Ver detalle</a>
         </td>

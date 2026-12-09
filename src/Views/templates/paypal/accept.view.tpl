@@ -20,9 +20,9 @@
       <p><strong>Estado:</strong> {{ordenest}}</p>
     </div>
     <div class="col-12 col-m-6">
-      <p><strong>PayPal Order ID:</strong> {{paypal_order_id}}</p>
-      <p><strong>PayPal Capture ID:</strong> {{paypal_capture_id}}</p>
-      <p><strong>Cuenta PayPal:</strong> {{paypal_payer_email}}</p>
+      <p class="encaex-identificador"><strong>PayPal Order ID:</strong> {{paypal_order_id}}</p>
+      <p class="encaex-identificador"><strong>PayPal Capture ID:</strong> {{paypal_capture_id}}</p>
+      <p class="encaex-identificador"><strong>Cuenta PayPal:</strong> {{paypal_payer_email}}</p>
     </div>
   </div>
 </section>
