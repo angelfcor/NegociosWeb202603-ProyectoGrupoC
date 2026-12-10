@@ -1,5 +1,19 @@
 # Simple PHP MVC Orientado a Objetos
 
+## Indicaciones  
+Integrantes del Equipo:  
+- Ángel Fernando Córdova Montoya 0824200600869  
+- Josué David Zapata Alvarez 0601200600898  
+- Daniel Andres Tovar Flores 0801200612223  
+- Jeremy Fabrizio Perdomo Motiño 0801200500864  
+- Diego Manuel Muñoz Caso 0801200619006  
+- Jorge Alejandro Oseguera Ardon 0801200401428  
+
+Link de la página desplegada: https://encaexcuposgc.infinityfree.me/encaex/  
+Link del video: https://youtu.be/bc0LJT8NGeU  
+Link del repositorio: https://github.com/angelfcor/NegociosWeb202603-ProyectoGrupoC  
+
+## Introducción  
 Simple PHP MVC OOP es un framework básico y sencillo de MVC diseñado para PHP 7.4 y versiones posteriores. Fue desarrollado a lo largo de varios períodos académicos en el contexto de la asignatura de Desarrollo de Negocios Web. El propósito de este framework es proporcionar una base para la creación de aplicaciones web en PHP, haciendo uso del patrón de diseño Modelo-Vista-Controlador (MVC) y la programación orientada a objetos (OOP). Esto brinda la oportunidad a los estudiantes de comprender cada uno de los componentes del MVC y cómo interactúan entre sí. El diseño se encuentra en un nivel de abstracción muy elemental, lo que permite adquirir los fundamentos y comprender cómo operan los componentes de un MVC, facilitando su comprensión y aplicabilidad en otros frameworks MVC.
 
 ## Instalación
